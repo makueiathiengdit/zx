@@ -17,7 +17,12 @@ type MetaInput = {
 
 export function buildMetadata({ locale, path, title, description, image, settings, noIndex }: MetaInput): Metadata {
   const brand = settings.brandName || 'ZX Global Technology'
-  const fullTitle = title ? `${title} | ${brand}` : `${brand} | ${settings.tagline || ''}`.replace(/ \| $/, '')
+  // Add the brand unless the page title already contains it (the home page title starts with it).
+  const fullTitle = title
+    ? title.includes(brand)
+      ? title
+      : `${title} | ${brand}`
+    : `${brand} | ${settings.tagline || ''}`.replace(/ \| $/, '')
   const img = image || settings.shareImage
   const imageUrl = img?.url ? (img.url.startsWith('http') ? img.url : `${siteUrl}${img.url}`) : `${siteUrl}/og-default.png`
   const languages: Record<string, string> = {}

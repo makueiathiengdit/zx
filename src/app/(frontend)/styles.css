@@ -689,6 +689,14 @@ html[lang^='zh'] .hero-title {
 .hero-visual {
   position: relative;
 }
+/* Language-specific text inside illustrations. */
+.illustration .ill-lang-zh,
+html[lang^='zh'] .illustration .ill-lang-en {
+  display: none;
+}
+html[lang^='zh'] .illustration .ill-lang-zh {
+  display: inline;
+}
 .hero-visual .illustration svg {
   width: 100%;
   max-width: 620px;

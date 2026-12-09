@@ -209,7 +209,9 @@ function Packaging() {
         <rect x="360" y="270" width="160" height="110" rx="26" fill="url(#g-navy)" stroke="#3a5d82" />
         <rect x="382" y="290" width="70" height="44" rx="8" fill="url(#g-screen)" />
         <circle cx="486" cy="312" r="11" fill="#163a61" stroke="#3a5d82" />
-        <text x="382" y="362" fill="#9fd8ff" fontSize="13" fontWeight="700" letterSpacing="3">YOUR BRAND</text>
+        {/* One label per language; the page's lang attribute picks which one shows (see styles.css). */}
+        <text className="ill-lang-en" x="382" y="362" fill="#9fd8ff" fontSize="13" fontWeight="700" letterSpacing="3">YOUR BRAND</text>
+        <text className="ill-lang-zh" x="382" y="362" fill="#9fd8ff" fontSize="14" fontWeight="700" letterSpacing="4">您的品牌</text>
       </g>
       {/* colour swatches */}
       <g>

@@ -44,6 +44,7 @@ const rows = await db
       productTypes: c.types,
       specLabels: c.specs || [],
       showOnHome: Boolean(c.home),
+      zh: c.zh,
       sortOrder: (i + 1) * 10,
     })),
   )
