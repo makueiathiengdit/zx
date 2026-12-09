@@ -104,7 +104,7 @@ const pageList: (PageContent & { slug: string })[] = [
         heading: '您在中国的科技产品采购伙伴',
         lead: `${LEGAL_NAME}是一家国际贸易与科技供应公司，致力于连接全球客户与中国电子制造生态体系。`,
         links: [quote],
-        visual: 'none',
+        image: '/suzhou.webp',
       },
       {
         blockType: 'split',

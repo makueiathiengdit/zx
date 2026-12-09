@@ -86,7 +86,7 @@ const pageList: (PageContent & { slug: string })[] = [
         heading: 'Your Technology Sourcing Partner in China',
         lead: 'Zhongxun Zhiguang (Suzhou) Urban Intelligent Technology Co., Ltd. is an international trading and technology supply company focused on connecting global customers with China’s electronics manufacturing ecosystem.',
         links: [quote],
-        visual: 'none',
+        image: '/suzhou.webp',
       },
       {
         blockType: 'split',
