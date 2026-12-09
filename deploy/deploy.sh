@@ -149,6 +149,54 @@ seed_first_time() {
   fi
 }
 
+# True if certificate $1 is valid for domain $2 (exact name or matching wildcard).
+cert_covers() {
+  local names parent=${2#*.}
+  names=$($SUDO openssl x509 -in "$1" -noout -ext subjectAltName 2>/dev/null || true)
+  grep -qE "DNS:(\*\.${parent//./\\.}|${2//./\\.})(,|$)" <<<"$names"
+}
+
+# True if key $2 belongs to certificate $1.
+key_matches() {
+  [ "$($SUDO openssl x509 -in "$1" -noout -pubkey 2>/dev/null)" = "$($SUDO openssl pkey -in "$2" -pubout 2>/dev/null)" ]
+}
+
+# Certificate for a subdomain: SSL_CERT/SSL_KEY from .env, else a certificate another nginx site on this server
+# already uses that covers the domain (e.g. the *.spidasystems.com wildcard), else Let's Encrypt's usual location.
+find_wildcard_cert() {
+  local domain=$1 parent=${1#*.} cert key
+  command -v openssl >/dev/null || die "openssl is needed to check the certificate (apt install openssl)."
+  cert=$(env_get SSL_CERT)
+  key=$(env_get SSL_KEY)
+  if [ -z "$cert" ] || [ -z "$key" ]; then
+    cert=''; key=''
+    # "certificate key" pairs as configured in each nginx file, skipping this site's own files.
+    local c k pairs
+    # awk: print "certificate key" for each ssl_certificate followed by its ssl_certificate_key in a file.
+    # shellcheck disable=SC2016
+    pairs='FNR==1{c=""} /^[ \t]*ssl_certificate[ \t]/{c=$2; sub(/;$/,"",c)} /^[ \t]*ssl_certificate_key[ \t]/{k=$2; sub(/;$/,"",k); if(c!=""){print c, k; c=""}}'
+    while read -r c k; do
+      [ -n "$c" ] && [ -n "$k" ] || continue
+      if $SUDO test -f "$c" && $SUDO test -f "$k" && cert_covers "$c" "$domain"; then
+        cert=$c; key=$k; break
+      fi
+    done < <($SUDO find -L /etc/nginx -type f \( -name '*.conf' -o -path '*/sites-*/*' \) 2>/dev/null | grep -v zxglobaltech |
+      xargs -r $SUDO awk "$pairs" 2>/dev/null |
+      awk '!seen[$0]++')
+    [ -n "$cert" ] || { cert=/etc/letsencrypt/live/$parent/fullchain.pem; key=/etc/letsencrypt/live/$parent/privkey.pem; }
+  fi
+
+  $SUDO test -f "$cert" || die "No certificate for $domain found. Set SSL_CERT and SSL_KEY in .env to your *.$parent certificate files."
+  $SUDO test -f "$key" || die "Certificate key not found: $key. Set SSL_KEY in .env."
+  cert_covers "$cert" "$domain" ||
+    die "$cert does not cover $domain (it is for: $($SUDO openssl x509 -in "$cert" -noout -ext subjectAltName 2>/dev/null | tail -n +2 | tr -d ' \n')). Set SSL_CERT/SSL_KEY in .env."
+  key_matches "$cert" "$key" || die "$key is not the key for $cert. Check SSL_CERT/SSL_KEY in .env."
+  $SUDO openssl x509 -in "$cert" -noout -checkend 0 >/dev/null 2>&1 || warn "$cert has expired: renew it."
+  $SUDO openssl x509 -in "$cert" -noout -checkend 1209600 >/dev/null 2>&1 || warn "$cert expires within 14 days."
+  CERT_FILE=$cert
+  KEY_FILE=$key
+}
+
 setup_nginx() {
   local url domain port src name avail enabled
   url=$(env_get NEXT_PUBLIC_SITE_URL)
@@ -171,13 +219,59 @@ setup_nginx() {
   fi
 
   step "nginx for $domain"
+
+  if [ "$domain" != "$FINAL_DOMAIN" ]; then
+    # Preview subdomain: HTTPS with the existing wildcard certificate. This file is fully ours, so it is
+    # (re)written on every deploy to pick up port or certificate changes.
+    find_wildcard_cert "$domain"
+    ok "Certificate: $CERT_FILE"
+    local tmp backup=''
+    tmp=$(mktemp)
+    sed -e "s/127\.0\.0\.1:3090/127.0.0.1:$port/" \
+      -e "s/zxglobaltech\.spidasystems\.com/$domain/g" \
+      -e "s|^\([[:space:]]*ssl_certificate[[:space:]]\+\).*;|\1$CERT_FILE;|" \
+      -e "s|^\([[:space:]]*ssl_certificate_key[[:space:]]\+\).*;|\1$KEY_FILE;|" "$src" > "$tmp"
+    if $SUDO test -f "$avail"; then
+      if $SUDO cmp -s "$tmp" "$avail"; then
+        ok "$avail is up to date"
+        rm -f "$tmp"; tmp=''
+      else
+        backup=$(mktemp)
+        $SUDO cat "$avail" > "$backup"
+      fi
+    fi
+    if [ -n "$tmp" ]; then
+      $SUDO install -m 644 "$tmp" "$avail"
+      rm -f "$tmp"
+      ok "Installed $avail"
+    fi
+    [ -n "$enabled" ] && $SUDO ln -sf "$avail" "$enabled"
+
+    # Never leave a config behind that nginx rejects: it would also block reloads for the other sites.
+    if ! $SUDO nginx -t; then
+      if [ -n "$backup" ]; then
+        $SUDO install -m 644 "$backup" "$avail"
+        warn "Restored the previous $avail."
+      else
+        $SUDO rm -f "$avail" ${enabled:+"$enabled"}
+        warn "Removed the new $avail."
+      fi
+      rm -f "$backup"
+      die "nginx rejected the configuration (see above). Nothing was reloaded; the other sites are unaffected."
+    fi
+    rm -f "$backup"
+    $SUDO systemctl reload nginx
+    ok "nginx reloaded: https://$domain"
+    return
+  fi
+
+  # Final domain: Let's Encrypt certificate via certbot, which adds the HTTPS settings to this file.
   if [ -f "$avail" ]; then
     # Never overwrite: certbot has added the HTTPS settings to this file.
     ok "$avail already exists (left unchanged)"
     grep -q "127.0.0.1:$port" "$avail" || warn "It does not point to port $port. Update the 'server 127.0.0.1:...' line if APP_PORT changed."
   else
-    sed -e "s/127\.0\.0\.1:3090/127.0.0.1:$port/" \
-      -e "s/zxglobaltech\.spidasystems\.com/$domain/g" "$src" | $SUDO tee "$avail" >/dev/null
+    sed -e "s/127\.0\.0\.1:3090/127.0.0.1:$port/" "$src" | $SUDO tee "$avail" >/dev/null
     [ -n "$enabled" ] && $SUDO ln -sf "$avail" "$enabled"
     ok "Installed $avail"
   fi
@@ -186,15 +280,14 @@ setup_nginx() {
   $SUDO systemctl reload nginx
   ok "nginx reloaded"
 
-  if [ -d "/etc/letsencrypt/live/$domain" ] || $SUDO test -d "/etc/letsencrypt/live/$domain"; then
+  if $SUDO test -d "/etc/letsencrypt/live/$domain"; then
     ok "HTTPS certificate for $domain already exists"
   elif command -v certbot >/dev/null; then
-    step "HTTPS certificate (DNS for $domain must already point to this server)"
-    local args=(-d "$domain")
-    [ "$domain" = "$FINAL_DOMAIN" ] && args+=(-d "www.$domain")
-    $SUDO certbot --nginx "${args[@]}" || warn "certbot failed: check DNS, then run: sudo certbot --nginx ${args[*]}"
+    step "HTTPS certificate (DNS for $domain and www.$domain must already point to this server)"
+    $SUDO certbot --nginx -d "$domain" -d "www.$domain" ||
+      warn "certbot failed: check DNS, then run: sudo certbot --nginx -d $domain -d www.$domain"
   else
-    warn "certbot is not installed: install it (apt install certbot python3-certbot-nginx) and run: sudo certbot --nginx -d $domain"
+    warn "certbot is not installed: install it (apt install certbot python3-certbot-nginx) and run: sudo certbot --nginx -d $domain -d www.$domain"
   fi
 }
 

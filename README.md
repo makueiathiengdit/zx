@@ -154,9 +154,16 @@ until the site answers, and leaves the existing data and nginx/HTTPS settings al
 | `./deploy/deploy.sh logs` | follow the app logs |
 | `./deploy/deploy.sh admin-password <email> <new-password>` | reset an admin password |
 
-Before the nginx step, point a DNS record for the domain at the server (certbot needs it). The script checks
-that `APP_PORT` is free, installs the matching nginx config (preview or final, chosen from
-`NEXT_PUBLIC_SITE_URL`) only if it is not there yet, and runs certbot only if there is no certificate yet.
+Point a DNS record for the domain at the server first. The script checks that `APP_PORT` is free and installs
+the nginx config matching `NEXT_PUBLIC_SITE_URL`:
+
+- **Preview (`zxglobaltech.spidasystems.com`):** HTTPS with the server's existing `*.spidasystems.com` wildcard
+  certificate. The script finds it in your other nginx sites (or uses `SSL_CERT` / `SSL_KEY` from `.env`),
+  checks that it covers the subdomain, matches its key and has not expired, writes the config, and reloads
+  nginx only if `nginx -t` passes (otherwise it restores the previous file, so other sites are never affected).
+  Renewing the wildcard certificate is done as for your other sites; nothing extra here.
+- **Final (`zxglobaltech.com`):** installs the config once and gets a Let's Encrypt certificate with certbot
+  (only if there is none yet); certbot also renews it automatically.
 Daily backups, e.g. with `crontab -e`:
 `30 3 * * * /opt/zx-global/deploy/deploy.sh backup /var/backups/zx-global >/dev/null 2>&1`
 
@@ -196,12 +203,13 @@ Database migrations run automatically whenever the app starts.
 
 ```bash
 sudo cp deploy/nginx/zxglobaltech-staging.conf /etc/nginx/sites-available/zxglobaltech-staging.conf
+sudo nano /etc/nginx/sites-available/zxglobaltech-staging.conf   # set the two ssl_certificate lines to the wildcard cert
 sudo ln -s /etc/nginx/sites-available/zxglobaltech-staging.conf /etc/nginx/sites-enabled/
 sudo nginx -t && sudo systemctl reload nginx
-sudo certbot --nginx -d zxglobaltech.spidasystems.com
 ```
 
-Point a DNS record for `zxglobaltech.spidasystems.com` at the server before running certbot.
+Point a DNS record for `zxglobaltech.spidasystems.com` at the server. The preview uses the existing
+`*.spidasystems.com` wildcard certificate (default path `/etc/letsencrypt/live/spidasystems.com/`).
 The config sets `client_max_body_size 40m` for admin uploads and passes the real visitor IP, which the
 login and enquiry rate limits rely on. If Cloudflare proxies the domain, follow the note in the config.
 
