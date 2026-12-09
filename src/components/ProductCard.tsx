@@ -7,7 +7,7 @@ import type { Category, Product } from '@/lib/types'
 import { Icon } from './Icon'
 import { MediaImage } from './ui'
 
-/** Clean product card: large image, centred name, one-line summary, pill button. */
+/** Clean product card: large image, category label, name, short summary, "view details" link. */
 export function ProductCard({ product, locale, dict }: { product: Product; locale: Locale; dict: Dictionary }) {
   const category = product.category
   const href = `/${locale}/products/${category?.slug ?? 'all'}/${product.slug}`
@@ -23,12 +23,14 @@ export function ProductCard({ product, locale, dict }: { product: Product; local
         {product.isSample && <span className="sample-badge product-card-badge">{dict.product.sample}</span>}
       </div>
       <div className="product-card-body">
+        {category?.title && <p className="product-card-category">{category.title}</p>}
         <h3 className="product-card-title">
           <Link href={href}>{product.name}</Link>
         </h3>
         {product.summary && <p className="product-card-summary">{product.summary}</p>}
         <span className="product-card-btn" aria-hidden="true">
           {dict.cta.viewProduct}
+          <span className="card-arrow">→</span>
         </span>
       </div>
     </article>

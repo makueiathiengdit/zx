@@ -9,7 +9,7 @@ import { Icon } from './Icon'
 import { MediaImage } from './ui'
 
 /**
- * Tall category card: product photo on top, navy panel with title, pill button and summary.
+ * Category card: product photo on a light panel, then title, summary and a "view category" link.
  * Image: the one uploaded in the admin, else /public via src/content/category-images.ts, else the icon.
  */
 export function CategoryPromoCard({
@@ -38,8 +38,13 @@ export function CategoryPromoCard({
       </span>
       <span className="promo-card-body">
         <span className="promo-card-title">{c.title}</span>
-        <span className="promo-card-btn">{label}</span>
         {c.summary && <span className="promo-card-text">{c.summary}</span>}
+        <span className="promo-card-btn">
+          {label}
+          <span className="card-arrow" aria-hidden="true">
+            →
+          </span>
+        </span>
       </span>
     </Link>
   )
