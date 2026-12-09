@@ -13,7 +13,8 @@ const RESERVED = ['home', 'products']
 
 type Props = { params: Promise<{ locale: string; slug: string }> }
 
-export const dynamicParams = false
+// Not `dynamicParams = false`: Docker builds skip pre-rendering (no database at build time), so pages must be
+// allowed to render on first request. Unknown slugs still 404 via notFound() in PageView.
 
 export function generateStaticParams() {
   return staticParams(() =>

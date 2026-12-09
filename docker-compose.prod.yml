@@ -1,7 +1,13 @@
-# Production on a VPS:
-#   cp .env.example .env   (fill in real values; DATABASE_URL host must be "postgres")
+# Production on a VPS (see README → Deployment):
+#   cp .env.example .env   (fill in real values)
 #   docker compose -f docker-compose.prod.yml up -d --build
-# Put a reverse proxy with HTTPS (Caddy, Nginx, Traefik) in front of port 3000.
+# The app listens on 127.0.0.1:${APP_PORT} only; the host's nginx forwards the domain to it
+# (deploy/nginx/zxglobaltech.conf). Postgres has no published port: only the app can reach it.
+
+# Fixed project name: container, network and volume names stay "zx-global-*" whatever the folder is called,
+# so they never collide with other apps' compose projects on the same server.
+name: zx-global
+
 services:
   app:
     build:
@@ -14,11 +20,12 @@ services:
     environment:
       DATABASE_URL: postgres://${POSTGRES_USER:-zx}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-zx}
     ports:
-      - '127.0.0.1:3000:3000'
+      - '127.0.0.1:${APP_PORT:-3090}:3000'
     volumes:
       - uploads:/app/uploads
     depends_on:
-      - postgres
+      postgres:
+        condition: service_healthy
 
   # One-off tasks with the full source:
   #   docker compose -f docker-compose.prod.yml run --rm tools pnpm seed           first admin user, settings, categories
@@ -37,7 +44,8 @@ services:
     volumes:
       - uploads:/app/uploads
     depends_on:
-      - postgres
+      postgres:
+        condition: service_healthy
 
   postgres:
     image: postgres:17-alpine
@@ -48,6 +56,11 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:-zx}
     volumes:
       - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}']
+      interval: 5s
+      timeout: 5s
+      retries: 10
 
 volumes:
   pgdata:

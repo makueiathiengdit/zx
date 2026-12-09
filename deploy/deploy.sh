@@ -1,0 +1,243 @@
+#!/usr/bin/env bash
+# ZX Global Technology: deploy and maintain the site on a VPS (Docker + nginx on the host).
+#
+#   ./deploy/deploy.sh                 first install or update: build, start, seed (first time), nginx + HTTPS
+#   ./deploy/deploy.sh backup [dir]    database dump + uploaded files (default dir: ./backups)
+#   ./deploy/deploy.sh logs            follow the app logs
+#   ./deploy/deploy.sh status          containers and a health check
+#   ./deploy/deploy.sh admin-password <email> <new-password>
+#
+# Run it from anywhere as a user that can use Docker; nginx/certbot steps use sudo when needed.
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+ROOT=$PWD
+COMPOSE=(docker compose -f "$ROOT/docker-compose.prod.yml")
+STAGING_CONF=deploy/nginx/zxglobaltech-staging.conf
+FINAL_CONF=deploy/nginx/zxglobaltech.conf
+FINAL_DOMAIN=zxglobaltech.com
+
+bold() { printf '\033[1m%s\033[0m\n' "$*"; }
+step() { printf '\n\033[1;34m==>\033[0m \033[1m%s\033[0m\n' "$*"; }
+ok() { printf '\033[32m✓\033[0m %s\n' "$*"; }
+warn() { printf '\033[33m!\033[0m %s\n' "$*"; }
+die() { printf '\033[31m✗ %s\033[0m\n' "$*" >&2; exit 1; }
+
+# Read KEY from .env without executing the file.
+env_get() {
+  local line
+  line=$(grep -E "^$1=" .env 2>/dev/null | tail -n1 || true)
+  line=${line#*=}
+  line=${line%\"}; line=${line#\"}; line=${line%\'}; line=${line#\'}
+  printf '%s' "$line"
+}
+
+# Set KEY=value in .env (replacing an existing line).
+env_set() {
+  local key=$1 value=$2
+  if grep -qE "^$key=" .env; then
+    sed -i "s|^$key=.*|$key=$value|" .env
+  else
+    printf '%s=%s\n' "$key" "$value" >> .env
+  fi
+}
+
+SUDO=''
+[ "$(id -u)" -eq 0 ] || SUDO='sudo'
+
+app_port() { local p; p=$(env_get APP_PORT); printf '%s' "${p:-3090}"; }
+
+wait_healthy() {
+  local port=$1 _
+  for _ in $(seq 1 90); do
+    if curl -fsS -o /dev/null "http://127.0.0.1:$port/en"; then return 0; fi
+    sleep 2
+  done
+  return 1
+}
+
+# ---------------------------------------------------------------------------
+
+preflight() {
+  step "Checking the server"
+  command -v docker >/dev/null || die "Docker is not installed."
+  docker compose version >/dev/null 2>&1 || die "Docker Compose v2 (docker compose) is not available."
+  command -v curl >/dev/null || die "curl is not installed."
+  ok "Docker $(docker version --format '{{.Server.Version}}' 2>/dev/null || echo '?')"
+
+  if [ ! -f .env ]; then
+    cp .env.example .env
+    chmod 600 .env
+    env_set NEXT_PUBLIC_SITE_URL "https://zxglobaltech.spidasystems.com"
+    env_set APP_PORT 3090
+    env_set POSTGRES_PASSWORD "$(openssl rand -hex 24 2>/dev/null || head -c 24 /dev/urandom | od -An -tx1 | tr -d ' \n')"
+    env_set SEED_ADMIN_PASSWORD ""
+    env_set DATABASE_URL ""
+    env_set UPLOAD_DIR ""
+    bold ""
+    bold "Created .env with a generated database password."
+    echo "Edit it now and fill in:"
+    echo "  SEED_ADMIN_EMAIL / SEED_ADMIN_PASSWORD   the first admin login (password 10+ characters)"
+    echo "  SMTP_HOST / SMTP_USER / SMTP_PASS        mail account that may send as $(env_get EMAIL_FROM_ADDRESS)"
+    echo "  NEXT_PUBLIC_SITE_URL                     already set to $(env_get NEXT_PUBLIC_SITE_URL)"
+    echo "Then run this script again:  nano .env && ./deploy/deploy.sh"
+    exit 0
+  fi
+
+  local url pw port
+  url=$(env_get NEXT_PUBLIC_SITE_URL)
+  pw=$(env_get POSTGRES_PASSWORD)
+  port=$(app_port)
+  [[ $url =~ ^https?://[^/]+$ ]] || die "NEXT_PUBLIC_SITE_URL in .env must look like https://example.com (no trailing slash). Now: '$url'"
+  [[ $url == https://* ]] || warn "NEXT_PUBLIC_SITE_URL is not https: admin login needs HTTPS (or INSECURE_COOKIES=1 for testing)."
+  [ -n "$pw" ] || die "POSTGRES_PASSWORD is empty in .env."
+  [[ $port =~ ^[0-9]+$ ]] || die "APP_PORT in .env must be a number. Now: '$port'"
+  [ -n "$(env_get INSECURE_COOKIES)" ] && warn "INSECURE_COOKIES is set: leave it empty on a real HTTPS site."
+  [ -z "$(env_get SMTP_HOST)" ] && warn "SMTP_HOST is empty: enquiries are saved in the admin, but no emails are sent."
+
+  # The port must be free, or already ours.
+  local ours
+  ours=$("${COMPOSE[@]}" ps -q app 2>/dev/null || true)
+  if [ -z "$ours" ] && command -v ss >/dev/null && [ -n "$(ss -ltnH "sport = :$port")" ]; then
+    die "Port $port is already used by another program. Set a free APP_PORT in .env (see: ss -ltnp)."
+  fi
+  ok "Settings look fine (site: $url, local port: $port)"
+}
+
+update_code() {
+  if [ -d .git ] && git rev-parse --abbrev-ref --symbolic-full-name '@{u}' >/dev/null 2>&1; then
+    step "Getting the latest code"
+    git pull --ff-only
+  fi
+}
+
+build_and_start() {
+  step "Building and starting the containers (first build takes a few minutes)"
+  "${COMPOSE[@]}" up -d --build --remove-orphans
+  # Remove this project's old, now unused images only (never other apps').
+  docker image prune -f --filter "label=com.docker.compose.project=zx-global" >/dev/null || true
+
+  local port; port=$(app_port)
+  printf 'Waiting for the site to answer on 127.0.0.1:%s ' "$port"
+  if ! wait_healthy "$port"; then
+    echo
+    "${COMPOSE[@]}" logs --tail 60 app
+    die "The app did not start. See the logs above."
+  fi
+  echo
+  ok "Site is running on 127.0.0.1:$port"
+}
+
+seed_first_time() {
+  local users
+  users=$("${COMPOSE[@]}" exec -T postgres sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -tAc "select count(*) from users"' 2>/dev/null | tr -d '[:space:]' || true)
+  if [ "$users" = "0" ]; then
+    step "First install: creating the admin user, site settings and categories"
+    local pw; pw=$(env_get SEED_ADMIN_PASSWORD)
+    local email; email=$(env_get SEED_ADMIN_EMAIL)
+    if [ -z "$email" ] || [ "$email" = "admin@example.com" ] || [ ${#pw} -lt 10 ]; then
+      die "Set SEED_ADMIN_EMAIL (a real address) and SEED_ADMIN_PASSWORD (10+ characters) in .env, then run again."
+    fi
+    "${COMPOSE[@]}" --profile tools build tools
+    "${COMPOSE[@]}" --profile tools run --rm tools pnpm seed
+    ok "Sign in at $(env_get NEXT_PUBLIC_SITE_URL)/admin as $(env_get SEED_ADMIN_EMAIL)"
+    warn "You can now remove SEED_ADMIN_PASSWORD from .env (it is only used once)."
+  elif [ -n "$users" ]; then
+    ok "Database already set up ($users admin user(s))"
+  else
+    warn "Could not check the database for admin users; skipping first-time setup."
+  fi
+}
+
+setup_nginx() {
+  local url domain port src name avail enabled
+  url=$(env_get NEXT_PUBLIC_SITE_URL)
+  domain=${url#*://}
+  port=$(app_port)
+
+  if ! command -v nginx >/dev/null; then
+    warn "nginx is not installed on this server: skipping the web server setup."
+    return
+  fi
+
+  if [ "$domain" = "$FINAL_DOMAIN" ]; then src=$FINAL_CONF; name=zxglobaltech; else src=$STAGING_CONF; name=zxglobaltech-staging; fi
+
+  if [ -d /etc/nginx/sites-available ]; then
+    avail=/etc/nginx/sites-available/$name.conf
+    enabled=/etc/nginx/sites-enabled/$name.conf
+  else
+    avail=/etc/nginx/conf.d/$name.conf
+    enabled=''
+  fi
+
+  step "nginx for $domain"
+  if [ -f "$avail" ]; then
+    # Never overwrite: certbot has added the HTTPS settings to this file.
+    ok "$avail already exists (left unchanged)"
+    grep -q "127.0.0.1:$port" "$avail" || warn "It does not point to port $port. Update the 'server 127.0.0.1:...' line if APP_PORT changed."
+  else
+    sed -e "s/127\.0\.0\.1:3090/127.0.0.1:$port/" \
+      -e "s/zxglobaltech\.spidasystems\.com/$domain/g" "$src" | $SUDO tee "$avail" >/dev/null
+    [ -n "$enabled" ] && $SUDO ln -sf "$avail" "$enabled"
+    ok "Installed $avail"
+  fi
+
+  $SUDO nginx -t
+  $SUDO systemctl reload nginx
+  ok "nginx reloaded"
+
+  if [ -d "/etc/letsencrypt/live/$domain" ] || $SUDO test -d "/etc/letsencrypt/live/$domain"; then
+    ok "HTTPS certificate for $domain already exists"
+  elif command -v certbot >/dev/null; then
+    step "HTTPS certificate (DNS for $domain must already point to this server)"
+    local args=(-d "$domain")
+    [ "$domain" = "$FINAL_DOMAIN" ] && args+=(-d "www.$domain")
+    $SUDO certbot --nginx "${args[@]}" || warn "certbot failed: check DNS, then run: sudo certbot --nginx ${args[*]}"
+  else
+    warn "certbot is not installed: install it (apt install certbot python3-certbot-nginx) and run: sudo certbot --nginx -d $domain"
+  fi
+}
+
+# ---------------------------------------------------------------------------
+
+cmd_deploy() {
+  preflight
+  update_code
+  build_and_start
+  seed_first_time
+  setup_nginx
+  step "Done"
+  ok "Live at $(env_get NEXT_PUBLIC_SITE_URL)  (admin: $(env_get NEXT_PUBLIC_SITE_URL)/admin)"
+}
+
+cmd_backup() {
+  local dir=${1:-$ROOT/backups} stamp
+  stamp=$(date +%F-%H%M)
+  mkdir -p "$dir"
+  dir=$(cd "$dir" && pwd)
+  step "Backing up to $dir"
+  "${COMPOSE[@]}" exec -T postgres sh -c 'pg_dump -U "$POSTGRES_USER" "$POSTGRES_DB"' | gzip > "$dir/db-$stamp.sql.gz"
+  ok "Database → $dir/db-$stamp.sql.gz"
+  docker run --rm --user "$(id -u):$(id -g)" -v zx-global_uploads:/u:ro -v "$dir":/b alpine tar czf "/b/uploads-$stamp.tgz" -C /u .
+  ok "Uploads  → $dir/uploads-$stamp.tgz"
+  warn "Copy these off the server too."
+}
+
+cmd_status() {
+  "${COMPOSE[@]}" ps
+  local port; port=$(app_port)
+  if curl -fsS -o /dev/null "http://127.0.0.1:$port/en"; then ok "Site answers on 127.0.0.1:$port"; else warn "Site does not answer on 127.0.0.1:$port"; fi
+}
+
+case "${1:-deploy}" in
+  deploy) cmd_deploy ;;
+  backup) shift; cmd_backup "${1:-}" ;;
+  logs) "${COMPOSE[@]}" logs -f --tail 100 app ;;
+  status) cmd_status ;;
+  admin-password)
+    [ $# -eq 3 ] || die "Usage: ./deploy/deploy.sh admin-password <email> <new-password>"
+    "${COMPOSE[@]}" --profile tools run --rm tools pnpm admin:password "$2" "$3"
+    ;;
+  -h | --help | help) sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//' ;;
+  *) die "Unknown command '$1'. Try: ./deploy/deploy.sh help" ;;
+esac

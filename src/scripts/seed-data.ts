@@ -8,8 +8,8 @@ export const settings = {
     'An international trading and technology supply company connecting global customers with China’s electronics manufacturing ecosystem through independent manufacturing partners.',
   contactPerson: 'Li Hongliang',
   phone: '+86 136 0625 7583',
-  email: 'sales@zxglobal.com',
-  enquiryRecipients: 'sales@zxglobal.com',
+  email: 'sales@zxglobaltech.com',
+  enquiryRecipients: 'sales@zxglobaltech.com',
   city: 'Suzhou, Jiangsu Province, China',
   showPendingPlaceholders: true,
 }

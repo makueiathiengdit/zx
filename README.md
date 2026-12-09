@@ -126,24 +126,125 @@ enquiry shows “not sent (SMTP not configured)”. Recipients come from Site se
 - Security headers (HSTS, frame, referrer, permissions) are set in `next.config.ts`.
 - If you serve the site over plain HTTP for testing, set `INSECURE_COOKIES=1` or sign-in will not stick.
 
-## Deployment (VPS with Docker)
+## Deployment (VPS with Docker + host nginx)
+
+The site runs as its own Docker Compose project (`zx-global`): an app container and a private Postgres
+container. Nothing is shared with other apps on the server. The app listens on `127.0.0.1:3090` only, and
+the host's nginx forwards the domain to it.
+
+For now the site runs as a preview at **https://zxglobaltech.spidasystems.com** (hidden from search engines).
+It moves to **https://zxglobaltech.com** later; see "Moving to zxglobaltech.com" below.
+
+**Quick start: `deploy/deploy.sh` does the steps below for you**
 
 ```bash
-cp .env.example .env    # real values; set POSTGRES_PASSWORD and NEXT_PUBLIC_SITE_URL=https://your-domain
-docker compose -f docker-compose.prod.yml up -d --build
-docker compose -f docker-compose.prod.yml run --rm tools pnpm seed     # first time only
-# review only: docker compose -f docker-compose.prod.yml run --rm tools pnpm seed:samples
+git clone <repo> /opt/zx-global && cd /opt/zx-global
+./deploy/deploy.sh          # 1st run: creates .env (with a generated database password) and stops
+nano .env                   # fill in SEED_ADMIN_EMAIL, SEED_ADMIN_PASSWORD and SMTP_*
+./deploy/deploy.sh          # builds, starts, creates the admin + categories, sets up nginx + HTTPS
 ```
 
-- Database migrations run automatically when the app starts.
-- Uploads live in the `uploads` Docker volume (mounted at `/app/uploads`); the database in `pgdata`.
-- The app listens on `127.0.0.1:3000`. Put a reverse proxy with HTTPS in front, for example Caddy:
-  `your-domain.com { reverse_proxy 127.0.0.1:3000 }`. With Nginx, set `client_max_body_size 40m;` so admin
-  image uploads are not rejected.
-- **Backups:** both the database and the uploads volume, e.g. daily:
-  `docker compose -f docker-compose.prod.yml exec -T postgres pg_dump -U zx zx > db-$(date +%F).sql` and
-  `docker run --rm -v zx-global_uploads:/u -v $PWD:/b alpine tar czf /b/uploads-$(date +%F).tgz -C /u .`
-  Keep copies off the server.
+Run `./deploy/deploy.sh` again for every update: it pulls the latest code, rebuilds and restarts, waits
+until the site answers, and leaves the existing data and nginx/HTTPS settings alone. Other commands:
+
+| Command | What it does |
+|---|---|
+| `./deploy/deploy.sh backup [dir]` | database dump + uploaded files into `./backups` (or `dir`) |
+| `./deploy/deploy.sh status` | containers and a health check |
+| `./deploy/deploy.sh logs` | follow the app logs |
+| `./deploy/deploy.sh admin-password <email> <new-password>` | reset an admin password |
+
+Before the nginx step, point a DNS record for the domain at the server (certbot needs it). The script checks
+that `APP_PORT` is free, installs the matching nginx config (preview or final, chosen from
+`NEXT_PUBLIC_SITE_URL`) only if it is not there yet, and runs certbot only if there is no certificate yet.
+Daily backups, e.g. with `crontab -e`:
+`30 3 * * * /opt/zx-global/deploy/deploy.sh backup /var/backups/zx-global >/dev/null 2>&1`
+
+The manual steps, for reference:
+
+**1. Get the code and settings onto the server**
+
+```bash
+git clone <repo> /opt/zx-global && cd /opt/zx-global    # or copy the folder up
+cp .env.example .env
+```
+
+In `.env` set at least:
+
+| Variable | Value |
+|---|---|
+| `NEXT_PUBLIC_SITE_URL` | `https://zxglobaltech.spidasystems.com` for the preview (no trailing slash) |
+| `APP_PORT` | `3090`, or another port no other app uses (check with `ss -ltnp`) |
+| `POSTGRES_PASSWORD` | a long random value, e.g. `openssl rand -hex 24` |
+| `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD` | the first admin login |
+| `SMTP_*` | the mail account allowed to send as sales@zxglobaltech.com |
+
+Leave `DATABASE_URL` and `UPLOAD_DIR` as they are: the compose file sets them for the containers.
+Leave `INSECURE_COOKIES` empty: the site is served over HTTPS.
+
+**2. Build and start**
+
+```bash
+docker compose -f docker-compose.prod.yml up -d --build
+docker compose -f docker-compose.prod.yml run --rm tools pnpm seed     # first time only: admin, settings, categories
+curl -I http://127.0.0.1:3090/en                                        # should answer 200
+```
+
+Database migrations run automatically whenever the app starts.
+
+**3. nginx and HTTPS**
+
+```bash
+sudo cp deploy/nginx/zxglobaltech-staging.conf /etc/nginx/sites-available/zxglobaltech-staging.conf
+sudo ln -s /etc/nginx/sites-available/zxglobaltech-staging.conf /etc/nginx/sites-enabled/
+sudo nginx -t && sudo systemctl reload nginx
+sudo certbot --nginx -d zxglobaltech.spidasystems.com
+```
+
+Point a DNS record for `zxglobaltech.spidasystems.com` at the server before running certbot.
+The config sets `client_max_body_size 40m` for admin uploads and passes the real visitor IP, which the
+login and enquiry rate limits rely on. If Cloudflare proxies the domain, follow the note in the config.
+
+**Moving to zxglobaltech.com**
+
+1. Point DNS for `zxglobaltech.com` and `www.zxglobaltech.com` at the server.
+2. In `.env` set `NEXT_PUBLIC_SITE_URL=https://zxglobaltech.com`, then rebuild (the URL is built into the
+   app, so a restart alone is not enough): `docker compose -f docker-compose.prod.yml up -d --build`.
+3. Install the final nginx config and certificate:
+   ```bash
+   sudo cp deploy/nginx/zxglobaltech.conf /etc/nginx/sites-available/zxglobaltech.conf
+   sudo ln -s /etc/nginx/sites-available/zxglobaltech.conf /etc/nginx/sites-enabled/
+   sudo nginx -t && sudo systemctl reload nginx
+   sudo certbot --nginx -d zxglobaltech.com -d www.zxglobaltech.com
+   ```
+4. Send the preview address to the new domain: in `/etc/nginx/sites-available/zxglobaltech-staging.conf`,
+   replace the whole `location / { ... }` block with `return 301 https://zxglobaltech.com$request_uri;`,
+   then `sudo nginx -t && sudo systemctl reload nginx`.
+
+The final config does not carry the "noindex" header, so search engines can index the real domain.
+Admin logins have to sign in again on the new domain; data and uploads stay as they are.
+
+**Updating**
+
+```bash
+cd /opt/zx-global && git pull
+docker compose -f docker-compose.prod.yml up -d --build
+```
+
+**Backups** of both the database and the uploads volume, daily, with copies kept off the server:
+
+```bash
+docker compose -f docker-compose.prod.yml exec -T postgres pg_dump -U zx zx | gzip > db-$(date +%F).sql.gz
+docker run --rm -v zx-global_uploads:/u -v "$PWD":/b alpine tar czf /b/uploads-$(date +%F).tgz -C /u .
+```
+
+**Useful commands**
+
+```bash
+docker compose -f docker-compose.prod.yml logs -f app                       # app logs
+docker compose -f docker-compose.prod.yml run --rm tools pnpm admin:password you@example.com 'new-password'
+docker compose -f docker-compose.prod.yml run --rm tools pnpm seed:samples --remove   # remove sample products
+```
 
 Without Docker: install Node 24 and PostgreSQL, set `.env` (`DATABASE_URL`, `UPLOAD_DIR=/var/lib/zx/uploads`),
 run `pnpm install && pnpm build && pnpm seed`, then run `pnpm start` under systemd or pm2.

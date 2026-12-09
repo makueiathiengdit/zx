@@ -3,7 +3,11 @@
 
 FROM node:24-alpine AS base
 RUN apk add --no-cache libc6-compat
-RUN corepack enable pnpm
+# Download the pnpm version pinned in package.json ("packageManager") once, here, so the later stages
+# reuse it instead of each fetching it again during the build.
+WORKDIR /app
+COPY package.json ./
+RUN corepack enable pnpm && corepack install
 
 FROM base AS deps
 WORKDIR /app
