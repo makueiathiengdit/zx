@@ -7,6 +7,21 @@ import type { Block, PageContent } from './types'
 
 const quote = { label: 'Request a Quotation', href: '/contact#enquiry', variant: 'primary' as const }
 
+const whoWeServe: Block = {
+  blockType: 'tagList',
+  eyebrow: 'Who we serve',
+  heading: 'Built for B2B buyers',
+  tone: 'grey',
+  tags: [
+    { icon: 'antenna', label: 'Telecom operators', image: '/telecom.jpeg' },
+    { icon: 'package', label: 'Distributors and wholesalers', image: '/wholesale.webp' },
+    { icon: 'pos', label: 'Retail chains', image: '/retail.webp' },
+    { icon: 'users', label: 'Enterprise procurement teams', image: '/procurement.webp' },
+    { icon: 'gps', label: 'Fleet and logistics businesses', image: '/logistics.webp' },
+    { icon: 'iot', label: 'Smart technology integrators', image: '/smart-technology.webp' },
+  ],
+}
+
 const closingCta: Block = {
   blockType: 'cta',
   heading: 'Let’s Build Your Next Technology Solution.',
@@ -59,6 +74,7 @@ const pageList: (PageContent & { slug: string })[] = [
           { icon: 'shipping', title: 'International Supply', text: 'Coordinate export and shipping arrangements for overseas customers.' },
         ],
       },
+      whoWeServe,
       {
         blockType: 'banner',
         eyebrow: 'Private label · OEM & ODM',
@@ -131,20 +147,7 @@ const pageList: (PageContent & { slug: string })[] = [
           { icon: 'quality', left: 'Quality and logistics coordination', right: 'Requirements, inspection and shipping aligned with each order.' },
         ],
       },
-      {
-        blockType: 'tagList',
-        eyebrow: 'Who we serve',
-        heading: 'Built for B2B buyers',
-        tone: 'grey',
-        tags: [
-          { icon: 'antenna', label: 'Telecom operators' },
-          { icon: 'package', label: 'Distributors and wholesalers' },
-          { icon: 'pos', label: 'Retail chains' },
-          { icon: 'users', label: 'Enterprise procurement teams' },
-          { icon: 'gps', label: 'Fleet and logistics businesses' },
-          { icon: 'iot', label: 'Smart technology integrators' },
-        ],
-      },
+      whoWeServe,
       closingCta,
     ],
   },

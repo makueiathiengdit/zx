@@ -300,14 +300,30 @@ function TagList({ block }: { block: BlockOf<'tagList'> }) {
   const content = (
     <>
       <SectionHeader eyebrow={block.eyebrow} heading={block.heading} intro={block.intro} />
-      <ul className="tag-list">
-        {block.tags?.map((tag, i) => (
-          <li key={i}>
-            {tag.icon && <Icon name={tag.icon} size={20} />}
-            {tag.label}
-          </li>
-        ))}
-      </ul>
+      {block.tags?.some((tag) => tag.image) ? (
+        <ul className="industry-grid">
+          {block.tags.map((tag, i) => (
+            <li key={i} className="industry-card">
+              <span className="industry-card-media">
+                {tag.image && <img src={tag.image} alt="" loading="lazy" decoding="async" />}
+              </span>
+              <span className="industry-card-label">
+                {tag.icon && <Icon name={tag.icon} size={20} />}
+                {tag.label}
+              </span>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <ul className="tag-list">
+          {block.tags?.map((tag, i) => (
+            <li key={i}>
+              {tag.icon && <Icon name={tag.icon} size={20} />}
+              {tag.label}
+            </li>
+          ))}
+        </ul>
+      )}
       {block.note && <p className="note">{block.note}</p>}
     </>
   )

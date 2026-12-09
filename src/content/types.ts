@@ -70,7 +70,8 @@ export type Block =
     })
   | (Base & {
       blockType: 'tagList'
-      tags: { icon?: string; label: string }[]
+      /** With an image (a /public path) on the tags, they show as photo cards instead of pills. */
+      tags: { icon?: string; label: string; image?: string }[]
       note?: string
       tone?: Tone
       /** Optional globe beside the tags. */

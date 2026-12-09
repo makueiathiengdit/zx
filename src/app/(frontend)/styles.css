@@ -1503,6 +1503,70 @@ html[lang^='zh'] .illustration .ill-lang-zh {
   color: var(--sky);
 }
 
+/* Tags with photos ("Who we serve"): image cards. */
+.industry-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+.industry-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #fff;
+  box-shadow: var(--shadow-sm);
+}
+.tone-grey .industry-card {
+  border-color: transparent;
+}
+.industry-card-media {
+  display: block;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: var(--silver);
+}
+.industry-card-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.industry-card-label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 22px;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--navy);
+}
+.industry-card-label svg {
+  flex-shrink: 0;
+  color: var(--blue);
+}
+.tone-dark .industry-card {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: var(--line-dark);
+}
+.tone-dark .industry-card-label {
+  color: #fff;
+}
+.tone-dark .industry-card-label svg {
+  color: var(--sky);
+}
+@media (max-width: 960px) {
+  .industry-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 560px) {
+  .industry-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* ---------- Regions globe ---------- */
 
 .globe-split {

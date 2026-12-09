@@ -15,6 +15,21 @@ const enquiry = (subject: string) => `/contact?product=${encodeURIComponent(subj
 
 const quote = { label: '询价', href: '/contact#enquiry', variant: 'primary' as const }
 
+const whoWeServe: Block = {
+  blockType: 'tagList',
+  eyebrow: '服务对象',
+  heading: '专为 B2B 买家打造',
+  tone: 'grey',
+  tags: [
+    { icon: 'antenna', label: '电信运营商', image: '/telecom.jpeg' },
+    { icon: 'package', label: '分销商与批发商', image: '/wholesale.webp' },
+    { icon: 'pos', label: '零售连锁', image: '/retail.webp' },
+    { icon: 'users', label: '企业采购团队', image: '/procurement.webp' },
+    { icon: 'gps', label: '车队与物流企业', image: '/logistics.webp' },
+    { icon: 'iot', label: '智能科技集成商', image: '/smart-technology.webp' },
+  ],
+}
+
 const closingCta: Block = {
   blockType: 'cta',
   heading: '携手打造您的下一个科技解决方案。',
@@ -78,6 +93,7 @@ const pageList: (PageContent & { slug: string })[] = [
           { icon: 'shipping', title: '国际供应', text: '为海外客户协调出口及运输安排。' },
         ],
       },
+      whoWeServe,
       {
         blockType: 'banner',
         eyebrow: '自有品牌 · OEM & ODM',
@@ -153,20 +169,7 @@ const pageList: (PageContent & { slug: string })[] = [
           },
         ],
       },
-      {
-        blockType: 'tagList',
-        eyebrow: '服务对象',
-        heading: '专为 B2B 买家打造',
-        tone: 'grey',
-        tags: [
-          { icon: 'antenna', label: '电信运营商' },
-          { icon: 'package', label: '分销商与批发商' },
-          { icon: 'pos', label: '零售连锁' },
-          { icon: 'users', label: '企业采购团队' },
-          { icon: 'gps', label: '车队与物流企业' },
-          { icon: 'iot', label: '智能科技集成商' },
-        ],
-      },
+      whoWeServe,
       closingCta,
     ],
   },
