@@ -50,10 +50,29 @@ app_port() { local p; p=$(env_get APP_PORT); printf '%s' "${p:-3090}"; }
 wait_healthy() {
   local port=$1 _
   for _ in $(seq 1 90); do
-    if curl -fsS -o /dev/null "http://127.0.0.1:$port/en"; then return 0; fi
+    # Quiet: "connection refused/reset" is normal while the app is still starting.
+    if curl -fs -o /dev/null "http://127.0.0.1:$port/en" 2>/dev/null; then return 0; fi
     sleep 2
   done
   return 1
+}
+
+# Number of admin users, or nothing if the database is not running yet.
+admin_count() {
+  "${COMPOSE[@]}" exec -T postgres sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -tAc "select count(*) from users"' 2>/dev/null |
+    tr -d '[:space:]' || true
+}
+
+# A first install needs the first admin login in .env.
+check_seed_settings() {
+  local email pw
+  email=$(env_get SEED_ADMIN_EMAIL)
+  pw=$(env_get SEED_ADMIN_PASSWORD)
+  if [ -z "$email" ] || [ "$email" = "admin@example.com" ]; then
+    die "First install: set SEED_ADMIN_EMAIL in .env to the real address for the first admin login (now: '${email:-empty}')."
+  fi
+  [[ $email == *@*.* ]] || die "SEED_ADMIN_EMAIL in .env is not a valid email address: '$email'."
+  [ ${#pw} -ge 10 ] || die "First install: set SEED_ADMIN_PASSWORD in .env (10+ characters; now ${#pw})."
 }
 
 # ---------------------------------------------------------------------------
@@ -101,6 +120,12 @@ preflight() {
   if [ -z "$ours" ] && command -v ss >/dev/null && [ -n "$(ss -ltnH "sport = :$port")" ]; then
     die "Port $port is already used by another program. Set a free APP_PORT in .env (see: ss -ltnp)."
   fi
+  # Check the first admin login now, not after a long build.
+  local admins
+  admins=$(admin_count)
+  if ! docker volume inspect zx-global_pgdata >/dev/null 2>&1 || [ "$admins" = "0" ]; then
+    check_seed_settings
+  fi
   ok "Settings look fine (site: $url, local port: $port)"
 }
 
@@ -130,14 +155,10 @@ build_and_start() {
 
 seed_first_time() {
   local users
-  users=$("${COMPOSE[@]}" exec -T postgres sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -tAc "select count(*) from users"' 2>/dev/null | tr -d '[:space:]' || true)
+  users=$(admin_count)
   if [ "$users" = "0" ]; then
     step "First install: creating the admin user, site settings and categories"
-    local pw; pw=$(env_get SEED_ADMIN_PASSWORD)
-    local email; email=$(env_get SEED_ADMIN_EMAIL)
-    if [ -z "$email" ] || [ "$email" = "admin@example.com" ] || [ ${#pw} -lt 10 ]; then
-      die "Set SEED_ADMIN_EMAIL (a real address) and SEED_ADMIN_PASSWORD (10+ characters) in .env, then run again."
-    fi
+    check_seed_settings
     "${COMPOSE[@]}" --profile tools build tools
     "${COMPOSE[@]}" --profile tools run --rm tools pnpm seed
     ok "Sign in at $(env_get NEXT_PUBLIC_SITE_URL)/admin as $(env_get SEED_ADMIN_EMAIL)"
