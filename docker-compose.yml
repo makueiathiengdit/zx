@@ -1,0 +1,16 @@
+# Local development database. Start with: pnpm db:up
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    ports:
+      - '5433:5432'
+    environment:
+      POSTGRES_USER: zx
+      POSTGRES_PASSWORD: zx
+      POSTGRES_DB: zx
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:

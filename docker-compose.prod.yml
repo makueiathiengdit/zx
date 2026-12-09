@@ -1,0 +1,54 @@
+# Production on a VPS:
+#   cp .env.example .env   (fill in real values; DATABASE_URL host must be "postgres")
+#   docker compose -f docker-compose.prod.yml up -d --build
+# Put a reverse proxy with HTTPS (Caddy, Nginx, Traefik) in front of port 3000.
+services:
+  app:
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL}
+        NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${NEXT_PUBLIC_TURNSTILE_SITE_KEY:-}
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-zx}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-zx}
+    ports:
+      - '127.0.0.1:3000:3000'
+    volumes:
+      - uploads:/app/uploads
+    depends_on:
+      - postgres
+
+  # One-off tasks with the full source:
+  #   docker compose -f docker-compose.prod.yml run --rm tools pnpm seed           first admin user, settings, categories
+  #   docker compose -f docker-compose.prod.yml run --rm tools pnpm seed:samples --remove
+  #   docker compose -f docker-compose.prod.yml run --rm tools pnpm admin:password you@example.com 'new-password'
+  tools:
+    build:
+      context: .
+      target: builder
+    profiles: ['tools']
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-zx}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-zx}
+      NODE_ENV: production
+      UPLOAD_DIR: /app/uploads
+    volumes:
+      - uploads:/app/uploads
+    depends_on:
+      - postgres
+
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-zx}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-zx}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:
+  uploads:

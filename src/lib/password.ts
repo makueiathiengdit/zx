@@ -1,0 +1,23 @@
+/** Password hashing with scrypt (built into Node). Kept free of Next.js imports so scripts can use it. */
+import { randomBytes, scrypt as scryptCb, timingSafeEqual } from 'crypto'
+import { promisify } from 'util'
+
+const scrypt = promisify(scryptCb) as (pw: string, salt: Buffer, len: number) => Promise<Buffer>
+
+export async function hashPassword(password: string) {
+  const salt = randomBytes(16)
+  const hash = await scrypt(password, salt, 64)
+  return `scrypt$${salt.toString('hex')}$${hash.toString('hex')}`
+}
+
+export async function verifyPassword(password: string, stored: string) {
+  const [algo, saltHex, hashHex] = stored.split('$')
+  if (algo !== 'scrypt' || !saltHex || !hashHex) return false
+  const expected = Buffer.from(hashHex, 'hex')
+  const actual = await scrypt(password, Buffer.from(saltHex, 'hex'), expected.length)
+  return timingSafeEqual(actual, expected)
+}
+
+export const passwordProblem = (pw: string) =>
+  pw.length < 10 ? 'Password must be at least 10 characters.' : pw.length > 200 ? 'Password is too long.' : null
+
