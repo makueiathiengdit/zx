@@ -182,40 +182,65 @@ key_matches() {
   [ "$($SUDO openssl x509 -in "$1" -noout -pubkey 2>/dev/null)" = "$($SUDO openssl pkey -in "$2" -pubout 2>/dev/null)" ]
 }
 
-# Certificate for a subdomain: SSL_CERT/SSL_KEY from .env, else a certificate another nginx site on this server
-# already uses that covers the domain (e.g. the *.spidasystems.com wildcard), else Let's Encrypt's usual location.
-find_wildcard_cert() {
+# True if certificate $1 / key $2 exist, cover domain $3, belong together and are not expiring within a day.
+cert_usable() {
+  $SUDO test -f "$1" && $SUDO test -f "$2" && cert_covers "$1" "$3" && key_matches "$1" "$2" &&
+    $SUDO openssl x509 -in "$1" -noout -checkend 86400 >/dev/null 2>&1
+}
+
+# HTTPS certificate for the preview subdomain, in this order:
+#   1. SSL_CERT / SSL_KEY from .env (must be valid, or the script stops)
+#   2. a Let's Encrypt certificate for exactly this domain (from an earlier run)
+#   3. a certificate another nginx site already uses that covers it (e.g. a *.spidasystems.com wildcard)
+#   4. a new Let's Encrypt certificate for this domain, requested with certbot
+find_cert() {
   local domain=$1 parent=${1#*.} cert key
   command -v openssl >/dev/null || die "openssl is needed to check the certificate (apt install openssl)."
   cert=$(env_get SSL_CERT)
   key=$(env_get SSL_KEY)
-  if [ -z "$cert" ] || [ -z "$key" ]; then
-    cert=''; key=''
-    # "certificate key" pairs as configured in each nginx file, skipping this site's own files.
-    local c k pairs
-    # awk: print "certificate key" for each ssl_certificate followed by its ssl_certificate_key in a file.
-    # shellcheck disable=SC2016
-    pairs='FNR==1{c=""} /^[ \t]*ssl_certificate[ \t]/{c=$2; sub(/;$/,"",c)} /^[ \t]*ssl_certificate_key[ \t]/{k=$2; sub(/;$/,"",k); if(c!=""){print c, k; c=""}}'
-    while read -r c k; do
-      [ -n "$c" ] && [ -n "$k" ] || continue
-      if $SUDO test -f "$c" && $SUDO test -f "$k" && cert_covers "$c" "$domain"; then
-        cert=$c; key=$k; break
-      fi
-    done < <($SUDO find -L /etc/nginx -type f \( -name '*.conf' -o -path '*/sites-*/*' \) 2>/dev/null | grep -v zxglobaltech |
-      xargs -r $SUDO awk "$pairs" 2>/dev/null |
-      awk '!seen[$0]++')
-    [ -n "$cert" ] || { cert=/etc/letsencrypt/live/$parent/fullchain.pem; key=/etc/letsencrypt/live/$parent/privkey.pem; }
+
+  if [ -n "$cert" ] || [ -n "$key" ]; then
+    $SUDO test -f "$cert" || die "SSL_CERT in .env: file not found: '$cert'."
+    $SUDO test -f "$key" || die "SSL_KEY in .env: file not found: '$key'."
+    cert_covers "$cert" "$domain" ||
+      die "SSL_CERT ($cert) does not cover $domain (it is for: $($SUDO openssl x509 -in "$cert" -noout -ext subjectAltName 2>/dev/null | tail -n +2 | tr -d ' \n')). Empty SSL_CERT/SSL_KEY in .env to get a Let's Encrypt certificate instead."
+    key_matches "$cert" "$key" || die "SSL_KEY ($key) is not the key for $cert."
+    $SUDO openssl x509 -in "$cert" -noout -checkend 0 >/dev/null 2>&1 || warn "$cert has expired: renew it."
+    CERT_FILE=$cert; KEY_FILE=$key
+    return
   fi
 
-  $SUDO test -f "$cert" || die "No certificate for $domain found. Set SSL_CERT and SSL_KEY in .env to your *.$parent certificate files."
-  $SUDO test -f "$key" || die "Certificate key not found: $key. Set SSL_KEY in .env."
-  cert_covers "$cert" "$domain" ||
-    die "$cert does not cover $domain (it is for: $($SUDO openssl x509 -in "$cert" -noout -ext subjectAltName 2>/dev/null | tail -n +2 | tr -d ' \n')). Set SSL_CERT/SSL_KEY in .env."
-  key_matches "$cert" "$key" || die "$key is not the key for $cert. Check SSL_CERT/SSL_KEY in .env."
-  $SUDO openssl x509 -in "$cert" -noout -checkend 0 >/dev/null 2>&1 || warn "$cert has expired: renew it."
-  $SUDO openssl x509 -in "$cert" -noout -checkend 1209600 >/dev/null 2>&1 || warn "$cert expires within 14 days."
-  CERT_FILE=$cert
-  KEY_FILE=$key
+  local le=/etc/letsencrypt/live/$domain
+  if cert_usable "$le/fullchain.pem" "$le/privkey.pem" "$domain"; then
+    CERT_FILE=$le/fullchain.pem; KEY_FILE=$le/privkey.pem
+    return
+  fi
+
+  # Certificates other nginx sites use ("certificate key" pairs per file, skipping this site's own files).
+  local c k pairs
+  # shellcheck disable=SC2016
+  pairs='FNR==1{c=""} /^[ \t]*ssl_certificate[ \t]/{c=$2; sub(/;$/,"",c)} /^[ \t]*ssl_certificate_key[ \t]/{k=$2; sub(/;$/,"",k); if(c!=""){print c, k; c=""}}'
+  while read -r c k; do
+    [ -n "$c" ] && [ -n "$k" ] || continue
+    if cert_usable "$c" "$k" "$domain"; then
+      CERT_FILE=$c; KEY_FILE=$k
+      return
+    fi
+  done < <({
+    $SUDO find -L /etc/nginx -type f \( -name '*.conf' -o -path '*/sites-*/*' \) 2>/dev/null | grep -v zxglobaltech |
+      xargs -r $SUDO awk "$pairs" 2>/dev/null
+    echo "/etc/letsencrypt/live/$parent/fullchain.pem /etc/letsencrypt/live/$parent/privkey.pem"
+  } | awk '!seen[$0]++')
+
+  # Nothing covers it: get a certificate for this exact domain. "certonly" leaves our nginx file alone
+  # (this script writes it); the deploy hook reloads nginx whenever certbot renews the certificate.
+  command -v certbot >/dev/null ||
+    die "No certificate covers $domain and certbot is not installed (apt install certbot python3-certbot-nginx). Or set SSL_CERT/SSL_KEY in .env."
+  step "Getting a Let's Encrypt certificate for $domain (its DNS must point to this server)"
+  $SUDO certbot certonly --nginx -d "$domain" --keep-until-expiring --deploy-hook "systemctl reload nginx" ||
+    die "certbot could not get a certificate for $domain. Check that its DNS A record points to this server and port 80 is open, then run again."
+  cert_usable "$le/fullchain.pem" "$le/privkey.pem" "$domain" || die "certbot finished, but $le has no usable certificate."
+  CERT_FILE=$le/fullchain.pem; KEY_FILE=$le/privkey.pem
 }
 
 setup_nginx() {
@@ -242,9 +267,9 @@ setup_nginx() {
   step "nginx for $domain"
 
   if [ "$domain" != "$FINAL_DOMAIN" ]; then
-    # Preview subdomain: HTTPS with the existing wildcard certificate. This file is fully ours, so it is
+    # Preview subdomain: HTTPS with an existing or new certificate (see find_cert). This file is fully ours, so it is
     # (re)written on every deploy to pick up port or certificate changes.
-    find_wildcard_cert "$domain"
+    find_cert "$domain"
     ok "Certificate: $CERT_FILE"
     local tmp backup=''
     tmp=$(mktemp)
