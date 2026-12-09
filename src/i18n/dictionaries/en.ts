@@ -40,7 +40,6 @@ const en = {
     whatsapp: 'WhatsApp',
     wechat: 'WeChat',
     location: 'Location',
-    address: 'Registered address',
     hours: 'Business hours',
     pending: 'Pending verification',
     chatWhatsapp: 'Chat on WhatsApp',

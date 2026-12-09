@@ -50,11 +50,6 @@ export function ContactChannels({
   if (settings.wechatId) rows.push({ icon: 'contact', label: t.wechat, value: settings.wechatId })
   if (settings.city) rows.push({ icon: 'gps', label: t.location, value: settings.city })
   if (variant === 'card') {
-    if (settings.address) {
-      rows.push({ icon: 'globe', label: t.address, value: <span className="pre-line">{settings.address}</span> })
-    } else if (pending) {
-      rows.push({ icon: 'globe', label: t.address, value: t.pending, pending: true })
-    }
     if (settings.businessHours) rows.push({ icon: 'terms', label: t.hours, value: settings.businessHours })
   }
 

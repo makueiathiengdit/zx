@@ -35,7 +35,7 @@ const pageList: (PageContent & { slug: string })[] = [
           { label: 'Explore Our Products', href: '/products', variant: 'primary' },
           { label: 'Request a Quotation', href: '/contact#enquiry', variant: 'secondary' },
         ],
-        visual: 'devices',
+        image: '/gadgets.webp',
       },
       {
         blockType: 'categoryGrid',
@@ -267,7 +267,17 @@ const pageList: (PageContent & { slug: string })[] = [
         heading: 'From China to Your Market',
         lead: 'We aim to simplify international procurement by coordinating sourcing, manufacturing, customization and shipping arrangements through a single commercial point of contact.',
         links: [quote],
-        image: '/global-supply.webp',
+        globe: {
+          title: 'Globe showing supply routes from Suzhou, China to Africa, the Middle East, Asia-Pacific, Europe and Latin America.',
+          origin: { label: 'Suzhou, China', lon: 120.6, lat: 31.3 },
+          destinations: [
+            { label: 'Africa', lon: 3.4, lat: 6.5 },
+            { label: 'Middle East', lon: 55.3, lat: 25.2 },
+            { label: 'Asia-Pacific', lon: 151.2, lat: -33.9 },
+            { label: 'Europe', lon: 8.7, lat: 50.1 },
+            { label: 'Latin America', lon: -99.1, lat: 19.4 },
+          ],
+        },
       },
       {
         blockType: 'featureGrid',

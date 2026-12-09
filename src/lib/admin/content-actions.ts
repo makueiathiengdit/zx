@@ -207,7 +207,6 @@ export async function saveSettings(_prev: FormState, fd: FormData): Promise<Form
     wechatId: str(fd, 'wechatId', 120),
     wechatQrId,
     city: str(fd, 'city', 200),
-    address: str(fd, 'address', 500),
     businessHours: str(fd, 'businessHours', 200),
     logoId,
     shareImageId,
@@ -217,7 +216,6 @@ export async function saveSettings(_prev: FormState, fd: FormData): Promise<Form
       tagline: str(fd, 'zh_tagline', 300),
       footerAbout: str(fd, 'zh_footerAbout', 1000),
       city: str(fd, 'zh_city', 200),
-      address: str(fd, 'zh_address', 500),
       businessHours: str(fd, 'zh_businessHours', 200),
     }),
   })

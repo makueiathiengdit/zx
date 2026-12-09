@@ -182,13 +182,12 @@ export type SiteSettings = {
   wechatId: string
   wechatQrId: number | null
   city: string
-  address: string
   businessHours: string
   logoId: number | null
   shareImageId: number | null
   enquiryRecipients: string
   showPendingPlaceholders: boolean
-  zh: { tagline?: string; footerAbout?: string; city?: string; address?: string; businessHours?: string }
+  zh: { tagline?: string; footerAbout?: string; city?: string; businessHours?: string }
 }
 
 export const settings = pgTable('settings', {

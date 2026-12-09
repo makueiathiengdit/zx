@@ -34,12 +34,11 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
                 <Text label="Business hours" name="businessHours" defaultValue={s.businessHours} />
                 <Text label="City" name="city" defaultValue={s.city} />
               </Grid>
-              <Area label="Registered address" name="address" defaultValue={s.address} rows={2} hint="Only once verified." />
               <Check
                 label="Show “being verified” placeholders"
                 name="showPendingPlaceholders"
                 defaultChecked={s.showPendingPlaceholders}
-                hint="While on, an empty email or address shows a “pending verification” note on the website instead of being hidden."
+                hint="While on, an empty email shows a “pending verification” note on the website instead of being hidden."
               />
             </Section>
             <Section title="Enquiry notifications">
@@ -61,7 +60,6 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
                 <Text label="城市 City" name="zh_city" defaultValue={zh.city} />
                 <Text label="营业时间 Business hours" name="zh_businessHours" defaultValue={zh.businessHours} />
               </Grid>
-              <Area label="地址 Address" name="zh_address" defaultValue={zh.address} rows={2} />
             </details>
           </div>
           <aside className="form-side">

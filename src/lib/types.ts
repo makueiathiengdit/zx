@@ -70,7 +70,6 @@ export type Settings = {
   wechatId: string
   wechatQr: MediaItem | null
   city: string
-  address: string
   businessHours: string
   logo: MediaItem | null
   shareImage: MediaItem | null

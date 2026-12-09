@@ -13,6 +13,7 @@ import { ContactChannels } from '../ContactChannels'
 import { EnquiryForm, type EnquiryPrefill } from '../EnquiryForm'
 import { Icon } from '../Icon'
 import { Illustration } from '../Illustration'
+import { RegionsGlobe } from '../RegionsGlobe'
 import { Buttons, MediaImage, SectionHeader } from '../ui'
 
 type BlockOf<T extends Block['blockType']> = Extract<Block, { blockType: T }>
@@ -28,7 +29,16 @@ const toneClass = (tone?: string | null) => `tone-${tone || 'light'}`
 
 /** Section image: a file in /public (e.g. "/images/about-office.jpg") or a built-in illustration. */
 function Visual({ image, visual, priority }: { image?: string; visual?: string | null; priority?: boolean }) {
-  if (image) return <img src={image} alt="" className="block-image" loading={priority ? 'eager' : 'lazy'} />
+  if (image)
+    return (
+      <img
+        src={image}
+        alt=""
+        className="block-image"
+        loading={priority ? 'eager' : 'lazy'}
+        fetchPriority={priority ? 'high' : undefined}
+      />
+    )
   if (!visual || visual === 'none') return null
   return <Illustration variant={visual} />
 }
@@ -37,7 +47,7 @@ function Visual({ image, visual, priority }: { image?: string; visual?: string |
 
 function Hero({ block, ctx, first }: { block: BlockOf<'hero'>; ctx: BlockContext; first: boolean }) {
   const home = block.variant === 'home'
-  const hasVisual = Boolean(block.image) || Boolean(block.visual && block.visual !== 'none')
+  const hasVisual = Boolean(block.globe || block.image) || Boolean(block.visual && block.visual !== 'none')
   return (
     <section className={cx('hero', home ? 'hero-home' : 'hero-page', hasVisual && 'has-visual')}>
       <div className="hero-bg" aria-hidden="true" />
@@ -50,8 +60,12 @@ function Hero({ block, ctx, first }: { block: BlockOf<'hero'>; ctx: BlockContext
           <Buttons links={block.links} locale={ctx.locale} dark />
         </div>
         {hasVisual && (
-          <div className="hero-visual">
-            <Visual image={block.image} visual={block.visual} priority={first} />
+          <div className={cx('hero-visual', block.globe && 'hero-visual-globe')}>
+            {block.globe ? (
+              <RegionsGlobe {...block.globe} />
+            ) : (
+              <Visual image={block.image} visual={block.visual} priority={first} />
+            )}
           </div>
         )}
       </div>
@@ -283,19 +297,33 @@ function Comparison({ block }: { block: BlockOf<'comparison'> }) {
 }
 
 function TagList({ block }: { block: BlockOf<'tagList'> }) {
+  const content = (
+    <>
+      <SectionHeader eyebrow={block.eyebrow} heading={block.heading} intro={block.intro} />
+      <ul className="tag-list">
+        {block.tags?.map((tag, i) => (
+          <li key={i}>
+            {tag.icon && <Icon name={tag.icon} size={20} />}
+            {tag.label}
+          </li>
+        ))}
+      </ul>
+      {block.note && <p className="note">{block.note}</p>}
+    </>
+  )
   return (
-    <section className={cx('section', toneClass(block.tone))} id={block.anchor || undefined}>
+    <section className={cx('section', toneClass(block.tone), block.globe && 'has-globe')} id={block.anchor || undefined}>
       <div className="container">
-        <SectionHeader eyebrow={block.eyebrow} heading={block.heading} intro={block.intro} />
-        <ul className="tag-list">
-          {block.tags?.map((tag, i) => (
-            <li key={i}>
-              {tag.icon && <Icon name={tag.icon} size={20} />}
-              {tag.label}
-            </li>
-          ))}
-        </ul>
-        {block.note && <p className="note">{block.note}</p>}
+        {block.globe ? (
+          <div className="globe-split">
+            <div>{content}</div>
+            <div className="globe-wrap">
+              <RegionsGlobe {...block.globe} />
+            </div>
+          </div>
+        ) : (
+          content
+        )}
       </div>
     </section>
   )

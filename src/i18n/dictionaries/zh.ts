@@ -41,7 +41,6 @@ const zh: Dictionary = {
     whatsapp: 'WhatsApp',
     wechat: '微信',
     location: '所在地',
-    address: '注册地址',
     hours: '营业时间',
     pending: '待核实',
     chatWhatsapp: '通过 WhatsApp 联系',

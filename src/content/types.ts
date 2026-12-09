@@ -20,6 +20,8 @@ export type Block =
       links?: LinkItem[]
       visual?: Visual
       image?: string
+      /** Shown in place of the image or illustration. */
+      globe?: GlobeSpec
     })
   | (Base & {
       blockType: 'featureGrid'
@@ -66,10 +68,21 @@ export type Block =
       rows: { icon?: string; left: string; right?: string }[]
       tone?: Tone
     })
-  | (Base & { blockType: 'tagList'; tags: { icon?: string; label: string }[]; note?: string; tone?: Tone })
+  | (Base & {
+      blockType: 'tagList'
+      tags: { icon?: string; label: string }[]
+      note?: string
+      tone?: Tone
+      /** Optional globe beside the tags. */
+      globe?: GlobeSpec
+    })
   | (Base & { blockType: 'credentials'; emptyText?: string })
   | (Base & { blockType: 'enquiryForm' })
   | (Base & { blockType: 'contactDetails' })
+
+export type GlobePoint = { label: string; lon: number; lat: number }
+/** A globe with routes from `origin` to each destination. */
+export type GlobeSpec = { title: string; origin: GlobePoint; destinations: GlobePoint[] }
 
 export type PageContent = {
   title: string
