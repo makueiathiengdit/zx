@@ -25,9 +25,9 @@
   --font: var(--font-inter), 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'PingFang SC',
     'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans Arabic', sans-serif;
 
-  --radius-sm: 8px;
-  --radius: 14px;
-  --radius-lg: 22px;
+  --radius-sm: 6px;
+  --radius: 6px;
+  --radius-lg: 6px;
   --shadow-sm: 0 1px 2px rgba(8, 28, 52, 0.06), 0 2px 8px rgba(8, 28, 52, 0.05);
   --shadow: 0 2px 6px rgba(8, 28, 52, 0.05), 0 14px 34px rgba(8, 28, 52, 0.09);
   --shadow-lg: 0 30px 60px -20px rgba(8, 28, 52, 0.35);
@@ -170,7 +170,7 @@ ol {
   gap: 8px;
   min-height: 48px;
   padding: 12px 24px;
-  border-radius: 999px;
+  border-radius: 6px;
   border: 1.5px solid var(--btn-border);
   background: var(--btn-bg);
   color: var(--btn-fg);
@@ -323,7 +323,7 @@ ol {
 .main-nav a {
   display: block;
   padding: 8px 10px;
-  border-radius: 8px;
+  border-radius: 6px;
   color: #c8d6e5;
   font-size: 14.5px;
   font-weight: 500;
@@ -340,7 +340,7 @@ ol {
 .main-nav a[aria-current='page'] {
   color: #fff;
   box-shadow: inset 0 -2px 0 var(--sky);
-  border-radius: 8px 8px 0 0;
+  border-radius: 6px 6px 0 0;
 }
 
 .header-actions {
@@ -352,13 +352,13 @@ ol {
 .lang-switch {
   display: flex;
   border: 1px solid var(--line-dark);
-  border-radius: 999px;
+  border-radius: 6px;
   padding: 3px;
 }
 .lang-switch a {
   padding: 4px 9px;
   white-space: nowrap;
-  border-radius: 999px;
+  border-radius: 6px;
   font-size: 12.5px;
   font-weight: 600;
   color: #9fb4ca;
@@ -374,7 +374,7 @@ ol {
   width: 44px;
   height: 44px;
   border: 1px solid var(--line-dark);
-  border-radius: 12px;
+  border-radius: 6px;
   background: transparent;
   color: #fff;
   cursor: pointer;
@@ -440,7 +440,7 @@ ol {
   text-align: center;
   padding: 10px;
   border: 1px solid var(--line-dark);
-  border-radius: 10px;
+  border-radius: 6px;
   color: #c8d6e5;
   text-decoration: none;
 }
@@ -695,7 +695,10 @@ html[lang^='zh'] .hero-title {
   margin-inline: auto;
 }
 .hero-visual .block-image {
+  display: block;
   width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-lg);
 }
@@ -708,7 +711,7 @@ html[lang^='zh'] .hero-title {
   place-items: center;
   width: 220px;
   height: 220px;
-  border-radius: 48px;
+  border-radius: 6px;
   color: #fff;
   background: linear-gradient(140deg, rgba(8, 123, 196, 0.9), rgba(8, 123, 196, 0.25));
   border: 1px solid rgba(94, 194, 255, 0.4);
@@ -820,7 +823,7 @@ html[lang^='zh'] .hero-title {
   width: 54px;
   height: 54px;
   margin-bottom: 22px;
-  border-radius: 14px;
+  border-radius: 6px;
   color: var(--blue);
   background: var(--blue-soft);
 }
@@ -893,7 +896,7 @@ html[lang^='zh'] .hero-title {
   width: 100%;
   aspect-ratio: 2 / 3;
   min-height: 400px;
-  border-radius: 22px;
+  border-radius: 6px;
   overflow: hidden;
   background: #fff;
   color: #fff;
@@ -973,7 +976,7 @@ html[lang^='zh'] .hero-title {
 .promo-card-btn {
   margin-top: 14px;
   padding: 9px 22px;
-  border-radius: 999px;
+  border-radius: 6px;
   background: var(--blue);
   color: #fff;
   font-size: 15px;
@@ -1275,7 +1278,7 @@ html[lang^='zh'] .hero-title {
   width: 64px;
   height: 64px;
   margin-bottom: 26px;
-  border-radius: 18px;
+  border-radius: 6px;
   color: #fff;
   background: linear-gradient(140deg, var(--blue), #0b4f86);
   box-shadow: 0 14px 30px -12px rgba(8, 123, 196, 0.7);
@@ -1311,7 +1314,7 @@ html[lang^='zh'] .hero-title {
   place-items: center;
   width: 38px;
   height: 38px;
-  border-radius: 10px;
+  border-radius: 6px;
   color: var(--blue);
   background: var(--blue-soft);
 }
@@ -1358,7 +1361,7 @@ html[lang^='zh'] .hero-title {
   letter-spacing: 0.08em;
   color: var(--blue);
   padding: 6px 10px;
-  border-radius: 8px;
+  border-radius: 6px;
   background: var(--blue-soft);
 }
 .tone-dark .process-num {
@@ -1468,7 +1471,7 @@ html[lang^='zh'] .hero-title {
   align-items: center;
   gap: 10px;
   padding: 12px 20px;
-  border-radius: 999px;
+  border-radius: 6px;
   background: #fff;
   border: 1px solid var(--line);
   font-weight: 600;
@@ -1584,7 +1587,7 @@ html[lang^='zh'] .hero-title {
   place-items: center;
   width: 40px;
   height: 40px;
-  border-radius: 12px;
+  border-radius: 6px;
   background: rgba(94, 194, 255, 0.12);
   color: var(--sky);
 }
@@ -1636,7 +1639,7 @@ html[lang^='zh'] .hero-title {
 .wechat-qr img {
   width: 104px;
   height: 104px;
-  border-radius: 10px;
+  border-radius: 6px;
   background: #fff;
   padding: 6px;
 }
@@ -1752,7 +1755,7 @@ html[lang^='zh'] .hero-title {
   place-items: center;
   width: 32px;
   height: 32px;
-  border-radius: 50%;
+  border-radius: 6px;
   border: 2px solid var(--line);
   background: #fff;
   font-size: 14px;
@@ -1819,7 +1822,7 @@ html[lang^='zh'] .hero-title {
   margin-top: 30px;
   padding: 20px 22px;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 6px;
   background: #fbfdff;
 }
 .form-review h3 {
@@ -1907,7 +1910,7 @@ html[lang^='zh'] .hero-title {
   min-height: 50px;
   padding: 12px 14px;
   border: 1.5px solid var(--line);
-  border-radius: 10px;
+  border-radius: 6px;
   background: #fbfdff;
   font: inherit;
   font-size: 16px;
@@ -1971,7 +1974,7 @@ html[lang^='zh'] .hero-title {
   align-items: start;
   margin-top: 32px;
   padding: 18px 20px;
-  border-radius: 12px;
+  border-radius: 6px;
   background: var(--silver);
   font-size: 15px;
   color: var(--muted);
@@ -1999,7 +2002,7 @@ html[lang^='zh'] .hero-title {
   margin-top: 28px;
 }
 .form-result {
-  border-radius: 12px;
+  border-radius: 6px;
   padding: 16px 20px;
   margin-bottom: 28px;
 }
@@ -2058,7 +2061,7 @@ html[lang^='zh'] .hero-title {
   gap: 8px;
   padding: 6px 6px 6px 14px;
   border: 1.5px solid var(--line);
-  border-radius: 999px;
+  border-radius: 6px;
   background: #fff;
   margin-bottom: 24px;
   color: var(--muted);
@@ -2101,7 +2104,7 @@ html[lang^='zh'] .hero-title {
   align-items: center;
   gap: 10px;
   padding: 9px 10px;
-  border-radius: 10px;
+  border-radius: 6px;
   color: var(--ink);
   text-decoration: none;
   font-size: 15px;
@@ -2129,7 +2132,7 @@ html[lang^='zh'] .hero-title {
   gap: 16px;
   padding: 14px 20px;
   margin-bottom: 28px;
-  border-radius: 12px;
+  border-radius: 6px;
   background: var(--silver);
   color: var(--muted);
 }
@@ -2164,7 +2167,7 @@ html[lang^='zh'] .hero-title {
 }
 .chip-list li {
   padding: 4px 11px;
-  border-radius: 999px;
+  border-radius: 6px;
   background: var(--silver);
   color: var(--muted);
   font-size: 13.5px;
@@ -2191,7 +2194,7 @@ html[lang^='zh'] .hero-title {
   place-items: center;
   width: 44px;
   height: 44px;
-  border-radius: 12px;
+  border-radius: 6px;
   background: var(--blue-soft);
   color: var(--blue);
 }
@@ -2223,18 +2226,21 @@ html[lang^='zh'] .hero-title {
   display: flex;
   flex-direction: column;
   height: 100%;
-  border-radius: 14px;
-  border: 1px solid #edf2f7;
+  border-radius: 6px;
+  border: 1px solid var(--line);
   background: #fff;
+  box-shadow: var(--shadow-sm);
   overflow: hidden;
   text-align: center;
   transition:
     box-shadow 0.25s ease,
-    border-color 0.25s ease;
+    border-color 0.25s ease,
+    transform 0.25s ease;
 }
 .product-card:hover {
-  border-color: transparent;
-  box-shadow: 0 18px 40px -18px rgba(8, 28, 52, 0.22);
+  border-color: #b9cfe2;
+  box-shadow: 0 18px 40px -18px rgba(8, 28, 52, 0.3);
+  transform: translateY(-2px);
 }
 .product-card:has(a:focus-visible) {
   outline: 3px solid var(--blue);
@@ -2245,8 +2251,10 @@ html[lang^='zh'] .hero-title {
   display: grid;
   place-items: center;
   aspect-ratio: 1 / 1;
-  padding: 12% 14% 4%;
-  background: #fff;
+  padding: 12% 14% 6%;
+  /* Light silver panel: product shots on white (multiply-blended below) sit on it cleanly. */
+  background: linear-gradient(180deg, #f5f9fc, var(--silver));
+  border-bottom: 1px solid var(--line);
   color: #b3c6d8;
 }
 .product-card-media img {
@@ -2306,7 +2314,7 @@ html[lang^='zh'] .hero-title {
 .product-card-btn {
   margin-top: auto;
   padding: 10px 24px;
-  border-radius: 999px;
+  border-radius: 6px;
   background: var(--navy);
   color: #fff;
   font-size: 15px;
@@ -2322,8 +2330,12 @@ html[lang^='zh'] .hero-title {
   background: var(--blue);
 }
 @media (prefers-reduced-motion: reduce) {
+  .product-card,
   .product-card-media img {
     transition: none;
+  }
+  .product-card:hover {
+    transform: none;
   }
 }
 
@@ -2337,7 +2349,7 @@ html[lang^='zh'] .hero-title {
   align-items: center;
   gap: 8px;
   padding: 9px 16px;
-  border-radius: 999px;
+  border-radius: 6px;
   background: #fff;
   color: var(--navy);
   text-decoration: none;
@@ -2457,7 +2469,7 @@ html[lang^='zh'] .hero-title {
 }
 .product-gallery-thumbs li {
   aspect-ratio: 1 / 1;
-  border-radius: 12px;
+  border-radius: 6px;
   background: #fff;
   border: 1px solid var(--line);
   overflow: hidden;
@@ -2497,7 +2509,7 @@ html[lang^='zh'] .hero-title {
   align-items: center;
   gap: 10px;
   padding: 12px 14px;
-  border-radius: 10px;
+  border-radius: 6px;
   background: #fff;
   border: 1px solid var(--line);
   font-weight: 600;
@@ -2647,7 +2659,7 @@ html[lang^='zh'] .hero-title {
   gap: 12px;
   padding: 10px;
   margin-inline: -10px;
-  border-radius: 10px;
+  border-radius: 6px;
   text-decoration: none;
   color: var(--navy);
 }
@@ -2805,7 +2817,7 @@ html[lang^='zh'] .hero-title {
   place-items: center;
   width: 58px;
   height: 58px;
-  border-radius: 50%;
+  border-radius: 6px;
   background: #1fa855;
   color: #fff;
   box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.45);

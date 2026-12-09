@@ -12,6 +12,9 @@ const nextConfig: NextConfig = {
     // the public enquiry form limits its attachment to 4 MB.
     serverActions: { bodySizeLimit: '40mb' },
   },
+  // Dev server only: let phones and other machines on the local network (http://192.168.x.x:3000)
+  // load the dev scripts. Without this the page renders but stays non-interactive (menu, forms).
+  allowedDevOrigins: ['192.168.*.*', '10.*.*.*', '172.*.*.*'],
   // sharp and pg are native/server-only packages: load them from node_modules at runtime.
   serverExternalPackages: ['sharp', 'pg'],
   async headers() {

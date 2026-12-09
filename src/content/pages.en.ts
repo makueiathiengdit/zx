@@ -182,7 +182,7 @@ const pageList: (PageContent & { slug: string })[] = [
         heading: 'Your Brand. Our Sourcing Network.',
         lead: 'We coordinate private-label and customized products with independent manufacturing partners. Whether launching a branded mobile Wi-Fi device, smartphone, broadband router or accessory, we help align available factory options with your commercial and technical requirements.',
         links: [{ label: 'Discuss Your Private-Label Project', href: '/contact?product=Private-label%20project#enquiry', variant: 'primary' }],
-        visual: 'packaging',
+        image: '/oem-odm.webp',
       },
       {
         blockType: 'checklist',
@@ -267,7 +267,7 @@ const pageList: (PageContent & { slug: string })[] = [
         heading: 'From China to Your Market',
         lead: 'We aim to simplify international procurement by coordinating sourcing, manufacturing, customization and shipping arrangements through a single commercial point of contact.',
         links: [quote],
-        visual: 'shipping',
+        image: '/global-supply.webp',
       },
       {
         blockType: 'featureGrid',

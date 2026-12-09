@@ -44,10 +44,10 @@ export function Header({ locale, nav, quoteLabel, brandName, logoUrl }: Props) {
 
   const items = [
     { href: '', label: nav.home },
-    { href: '/about', label: nav.about },
     { href: '/products', label: nav.products },
     { href: '/oem-odm', label: nav.oem },
     { href: '/global-supply', label: nav.supply },
+    { href: '/about', label: nav.about },
     { href: '/contact', label: nav.contact },
   ]
 
