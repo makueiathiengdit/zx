@@ -1,8 +1,11 @@
 import Link from 'next/link'
 
+import { productTypeImage } from '@/content/category-images'
 import type { Locale } from '@/i18n/config'
 import type { Dictionary } from '@/i18n/dictionaries'
 import type { Category, Product } from '@/lib/types'
+
+import { cx } from '@/lib/utils'
 
 import { Icon } from './Icon'
 import { MediaImage } from './ui'
@@ -50,12 +53,20 @@ export function SourcingTypeCard({
   dict: Dictionary
 }) {
   const params = new URLSearchParams({ category: category.slug, product: name })
+  const image = productTypeImage(category.slug, name)
   return (
-    <article className="type-card">
-      <span className="type-card-icon">
-        <Icon name={category.icon || 'package'} size={24} />
-      </span>
-      <div>
+    <article className={cx('type-card', image && 'has-image')}>
+      {image ? (
+        <span className="type-card-media">
+          {/* eslint-disable-next-line @next/next/no-img-element -- static image from /public */}
+          <img src={image} alt={name} loading="lazy" decoding="async" />
+        </span>
+      ) : (
+        <span className="type-card-icon">
+          <Icon name={category.icon || 'package'} size={24} />
+        </span>
+      )}
+      <div className="type-card-body">
         <h3>{name}</h3>
         <Link href={`/${locale}/contact?${params.toString()}#enquiry`} className="btn-link">
           {dict.cta.requestType} <span aria-hidden="true">→</span>

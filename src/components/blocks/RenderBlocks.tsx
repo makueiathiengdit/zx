@@ -80,8 +80,12 @@ function FeatureGrid({ block }: { block: BlockOf<'featureGrid'> }) {
         <SectionHeader eyebrow={block.eyebrow} heading={block.heading} intro={block.intro} />
         <ul className={cx('feature-grid', `cols-${block.columns || '4'}`)}>
           {block.items?.map((item, i) => (
-            <li key={i} className="feature-card">
-              {item.icon && (
+            <li key={i} className={cx('feature-card', item.image && 'has-image')}>
+              {item.image ? (
+                <span className="feature-media">
+                  <img src={item.image} alt="" loading="lazy" decoding="async" />
+                </span>
+              ) : item.icon && (
                 <span className="feature-icon">
                   <Icon name={item.icon} size={26} />
                 </span>

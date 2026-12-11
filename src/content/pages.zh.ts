@@ -77,20 +77,28 @@ const pageList: (PageContent & { slug: string })[] = [
         items: [
           {
             icon: 'sourcing',
+            image: '/catalogue/14-factory-02-product-assembly.webp',
             title: '工厂采购',
             text: '对接多家独立制造合作伙伴，提供多种采购选择。',
           },
           {
             icon: 'quality',
+            image: '/catalogue/14-factory-03-quality-control-testing.webp',
             title: '质量协调',
             text: '确保产品符合约定规格，并安排相应的检验要求。',
           },
           {
             icon: 'branding',
+            image: '/catalogue/14-factory-04-oem-branding-and-packaging.webp',
             title: '品牌定制',
             text: '通过制造合作伙伴打造客户自有品牌的产品与包装。',
           },
-          { icon: 'shipping', title: '国际供应', text: '为海外客户协调出口及运输安排。' },
+          {
+            icon: 'shipping',
+            image: '/catalogue/14-factory-06-international-shipment.webp',
+            title: '国际供应',
+            text: '为海外客户协调出口及运输安排。',
+          },
         ],
       },
       whoWeServe,
@@ -130,7 +138,7 @@ const pageList: (PageContent & { slug: string })[] = [
           '我们与独立制造商合作，为海外客户采购并供应通信产品、消费电子、智能设备、连接解决方案及科技配件。',
           '我们的业务模式为客户提供统一的商务对接窗口，满足其对产品选择、有竞争力的采购方案及定制化解决方案的需求。从产品选型、规格确认，到品牌定制、生产协调和国际交付，我们的目标是让采购流程更简单。',
         ],
-        visual: 'city',
+        image: '/catalogue/14-factory-01-electronics-manufacturing.webp',
         tone: 'light',
       },
       {
@@ -207,7 +215,7 @@ const pageList: (PageContent & { slug: string })[] = [
         links: [
           { label: '洽谈您的自有品牌项目', href: enquiry('自有品牌项目'), variant: 'primary' },
         ],
-        image: '/oem-odm.webp',
+        image: '/catalogue/14-factory-04-oem-branding-and-packaging.webp',
       },
       {
         blockType: 'checklist',
@@ -258,7 +266,7 @@ const pageList: (PageContent & { slug: string })[] = [
         heading: '优质产品，始于合适的制造伙伴。',
         lead: '我们的采购方式注重产品适用性、制造能力以及客户的特定质量要求。我们与独立供应商合作，在产品出货前协调落实约定的检验。',
         links: [quote],
-        visual: 'quality',
+        image: '/catalogue/14-factory-03-quality-control-testing.webp',
       },
       {
         blockType: 'checklist',
@@ -325,6 +333,18 @@ const pageList: (PageContent & { slug: string })[] = [
           },
           { icon: 'customs', title: '出口单证', text: '按约定协调出口单证及清关事宜。' },
         ],
+      },
+      {
+        blockType: 'split',
+        eyebrow: '集货与发运',
+        heading: '从工厂到发运，全程协调',
+        paragraphs: [
+          '我们将来自各独立制造合作伙伴的货物纳入统一的发运计划，在可行时合并订单，让采购多类产品的客户只需对接一个商务窗口。',
+          '发货前，包装、标签及出口单证将与约定订单逐一核对，每批货物的交付条款（FOB、CIF 或 DDP）均会事先确认。',
+        ],
+        image: '/catalogue/14-factory-05-warehousing.webp',
+        imagePosition: 'start',
+        tone: 'grey',
       },
       {
         blockType: 'tagList',

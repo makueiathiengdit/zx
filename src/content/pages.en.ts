@@ -68,10 +68,10 @@ const pageList: (PageContent & { slug: string })[] = [
         columns: '4',
         tone: 'light',
         items: [
-          { icon: 'sourcing', title: 'Factory Sourcing', text: 'Access a range of independent manufacturing partners and sourcing options.' },
-          { icon: 'quality', title: 'Quality Coordination', text: 'Align products with agreed specifications and arrange inspection requirements.' },
-          { icon: 'branding', title: 'Customized Branding', text: 'Create customer-branded products and packaging through manufacturing partners.' },
-          { icon: 'shipping', title: 'International Supply', text: 'Coordinate export and shipping arrangements for overseas customers.' },
+          { icon: 'sourcing', image: '/catalogue/14-factory-02-product-assembly.webp', title: 'Factory Sourcing', text: 'Access a range of independent manufacturing partners and sourcing options.' },
+          { icon: 'quality', image: '/catalogue/14-factory-03-quality-control-testing.webp', title: 'Quality Coordination', text: 'Align products with agreed specifications and arrange inspection requirements.' },
+          { icon: 'branding', image: '/catalogue/14-factory-04-oem-branding-and-packaging.webp', title: 'Customized Branding', text: 'Create customer-branded products and packaging through manufacturing partners.' },
+          { icon: 'shipping', image: '/catalogue/14-factory-06-international-shipment.webp', title: 'International Supply', text: 'Coordinate export and shipping arrangements for overseas customers.' },
         ],
       },
       whoWeServe,
@@ -112,7 +112,7 @@ const pageList: (PageContent & { slug: string })[] = [
           'Through cooperation with independent manufacturers, we source and supply telecommunications products, consumer electronics, smart devices, connectivity solutions and technology accessories for overseas customers.',
           'Our business model provides a single commercial point of contact for customers seeking product choice, competitive procurement options and customized solutions. From product selection and specification alignment to branding, production coordination and international delivery, our objective is to simplify the sourcing process.',
         ],
-        visual: 'city',
+        image: '/catalogue/14-factory-01-electronics-manufacturing.webp',
         tone: 'light',
       },
       {
@@ -185,7 +185,7 @@ const pageList: (PageContent & { slug: string })[] = [
         heading: 'Your Brand. Our Sourcing Network.',
         lead: 'We coordinate private-label and customized products with independent manufacturing partners. Whether launching a branded mobile Wi-Fi device, smartphone, broadband router or accessory, we help align available factory options with your commercial and technical requirements.',
         links: [{ label: 'Discuss Your Private-Label Project', href: '/contact?product=Private-label%20project#enquiry', variant: 'primary' }],
-        image: '/oem-odm.webp',
+        image: '/catalogue/14-factory-04-oem-branding-and-packaging.webp',
       },
       {
         blockType: 'checklist',
@@ -235,7 +235,7 @@ const pageList: (PageContent & { slug: string })[] = [
         heading: 'Quality Starts with the Right Manufacturing Partner.',
         lead: 'Our sourcing approach focuses on product suitability, manufacturing capabilities and customer-specific quality requirements. We work with independent suppliers to coordinate agreed checks before products are shipped.',
         links: [quote],
-        visual: 'quality',
+        image: '/catalogue/14-factory-03-quality-control-testing.webp',
       },
       {
         blockType: 'checklist',
@@ -294,6 +294,18 @@ const pageList: (PageContent & { slug: string })[] = [
           { icon: 'terms', title: 'Delivery terms', text: 'FOB, CIF and DDP delivery terms, subject to the applicable commercial agreement.' },
           { icon: 'customs', title: 'Export documentation', text: 'Export documentation and customs clearance coordination as agreed.' },
         ],
+      },
+      {
+        blockType: 'split',
+        eyebrow: 'Consolidation & dispatch',
+        heading: 'Coordinated from factory to shipment',
+        paragraphs: [
+          'We bring goods from independent manufacturing partners into a single shipment plan, consolidating orders where practical, so customers sourcing several product types work with one commercial point of contact.',
+          'Packaging, labels and export documentation are aligned with the agreed order before dispatch, and the delivery term (FOB, CIF or DDP) is confirmed for each shipment.',
+        ],
+        image: '/catalogue/14-factory-05-warehousing.webp',
+        imagePosition: 'start',
+        tone: 'grey',
       },
       {
         blockType: 'tagList',

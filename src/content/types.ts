@@ -27,7 +27,8 @@ export type Block =
       blockType: 'featureGrid'
       columns?: '2' | '3' | '4'
       tone?: Tone
-      items: { icon?: string; title: string; text?: string }[]
+      /** With an image (a /public path) on an item, its card shows the photo in place of the icon. */
+      items: { icon?: string; title: string; text?: string; image?: string }[]
     })
   | (Base & { blockType: 'categoryGrid'; limit?: number; links?: LinkItem[] })
   | (Base & {

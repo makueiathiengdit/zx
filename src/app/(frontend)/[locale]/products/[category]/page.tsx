@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
 import { Icon } from '@/components/Icon'
+import { categoryImages, isScenePhoto } from '@/content/category-images'
 import { ProductCard, SourcingTypeCard } from '@/components/ProductCard'
 import { Breadcrumbs, MediaImage } from '@/components/ui'
 import { isLocale, locales } from '@/i18n/config'
@@ -47,6 +48,7 @@ export default async function CategoryPage({ params }: Props) {
     findProducts(locale, { categoryId: category.id }),
     getCategories(locale),
   ])
+  const coverImage = categoryImages[category.slug]
   const quoteHref = `/${locale}/contact?${new URLSearchParams({ category: category.slug }).toString()}#enquiry`
 
   return (
@@ -77,6 +79,9 @@ export default async function CategoryPage({ params }: Props) {
           <div className="hero-visual hero-visual-icon">
             {category.image ? (
               <MediaImage media={category.image} size="card" priority />
+            ) : coverImage && isScenePhoto(coverImage) ? (
+              // eslint-disable-next-line @next/next/no-img-element -- static image from /public
+              <img src={coverImage} alt={category.title} className="hero-cover" fetchPriority="high" />
             ) : (
               <span className="hero-icon-badge">
                 <Icon name={category.icon} size={96} />

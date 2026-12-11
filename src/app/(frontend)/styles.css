@@ -785,6 +785,14 @@ html[lang^='zh'] .illustration .ill-lang-zh {
   max-height: 340px;
   width: auto;
 }
+.hero-visual-icon .hero-cover {
+  width: 100%;
+  max-width: 560px;
+  max-height: none;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  box-shadow: var(--shadow-lg);
+}
 
 @media (max-width: 900px) {
   .hero.has-visual .hero-inner {
@@ -886,6 +894,23 @@ html[lang^='zh'] .illustration .ill-lang-zh {
 .tone-dark .feature-icon {
   color: var(--sky);
   background: rgba(94, 194, 255, 0.1);
+}
+.feature-card.has-image {
+  overflow: hidden;
+}
+/* Photo across the top of the card, bleeding to its edges. */
+.feature-media {
+  display: block;
+  aspect-ratio: 3 / 2;
+  margin: -30px -28px 24px;
+  overflow: hidden;
+  background: var(--silver);
+}
+.feature-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 .feature-card h3 {
   font-size: 20px;
@@ -989,6 +1014,12 @@ html[lang^='zh'] .illustration .ill-lang-zh {
 }
 .promo-card:hover .promo-card-media img {
   transform: scale(1.04);
+}
+/* Scene photographs fill the frame. */
+.promo-card.has-photo .promo-card-media img {
+  padding: 0;
+  object-fit: cover;
+  mix-blend-mode: normal;
 }
 .promo-card.no-media .promo-card-media {
   background: linear-gradient(160deg, var(--blue), #0b4f86 55%, var(--navy));
@@ -2446,6 +2477,29 @@ html[lang^='zh'] .illustration .ill-lang-zh {
 .type-card .btn-link {
   margin-top: 10px;
   font-size: 14.5px;
+}
+/* Sourcing option with a product photo: photo on top, text below. */
+.type-card.has-image {
+  flex-direction: column;
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+}
+.type-card-media {
+  display: block;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  background: var(--silver);
+  border-bottom: 1px solid var(--line);
+}
+.type-card-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.type-card.has-image .type-card-body {
+  padding: 16px 18px 18px;
 }
 
 .product-grid {

@@ -1,6 +1,6 @@
 import Link from 'next/link'
 
-import { categoryImages } from '@/content/category-images'
+import { categoryImages, isScenePhoto } from '@/content/category-images'
 import type { Locale } from '@/i18n/config'
 import type { Category } from '@/lib/types'
 import { cx } from '@/lib/utils'
@@ -25,7 +25,14 @@ export function CategoryPromoCard({
 }) {
   const publicImage = categoryImages[c.slug]
   return (
-    <Link href={`/${locale}/products/${c.slug}`} className={cx('promo-card', !c.image && !publicImage && 'no-media')}>
+    <Link
+      href={`/${locale}/products/${c.slug}`}
+      className={cx(
+        'promo-card',
+        !c.image && !publicImage && 'no-media',
+        !c.image && publicImage && isScenePhoto(publicImage) && 'has-photo',
+      )}
+    >
       <span className="promo-card-media" aria-hidden="true">
         {c.image ? (
           <MediaImage media={c.image} size="card" sizes={sizes} />
