@@ -5,7 +5,7 @@ import './admin.css'
 export const metadata: Metadata = {
   title: { default: 'Admin · ZX Global Technology', template: '%s · Admin' },
   robots: { index: false, follow: false },
-  icons: { icon: '/favicon.svg' },
+  icons: { icon: '/icon.png', apple: '/apple-icon.png' },
 }
 
 export default function AdminRootLayout({ children }: { children: React.ReactNode }) {

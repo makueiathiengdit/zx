@@ -64,7 +64,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
           </div>
           <aside className="form-side">
             <Section title="Images">
-              <ImageSlot label="Logo" name="logo" current={resolved.logo} hint="Optional. The text logo is used when empty." />
+              <ImageSlot label="Logo" name="logo" current={resolved.logo} hint="Optional. The bundled ZX Global logo is used when empty." />
               <ImageSlot label="WeChat QR code" name="wechatQr" current={resolved.wechatQr} />
               <ImageSlot label="Social share image" name="shareImage" current={resolved.shareImage} hint="1200×630 recommended." />
             </Section>

@@ -63,16 +63,11 @@ h2 {
   white-space: nowrap;
 }
 .brand-mark {
-  display: inline-grid;
-  place-items: center;
+  display: block;
   width: 34px;
   height: 34px;
   border-radius: 8px;
-  background: var(--blue);
-  color: #fff;
-  font-weight: 800;
-  font-size: 13px;
-  letter-spacing: 0.5px;
+  background: #fff;
 }
 
 /* ----- Shell ----- */

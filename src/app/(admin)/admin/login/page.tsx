@@ -14,7 +14,8 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
     <main className="login">
       <div className="login-card">
         <p className="login-brand">
-          <span className="brand-mark">ZX</span> ZX Global Technology
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/icon.png" alt="" className="brand-mark" width={34} height={34} /> ZX Global Technology
         </p>
         <h1>Admin sign in</h1>
         <AdminForm action={login}>

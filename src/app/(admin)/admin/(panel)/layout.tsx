@@ -14,7 +14,8 @@ export default async function PanelLayout({ children }: { children: React.ReactN
     <div className="shell">
       <aside className="sidebar">
         <Link href="/admin" className="sidebar-brand">
-          <span className="brand-mark">ZX</span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/icon.png" alt="" className="brand-mark" width={34} height={34} />
           <span>
             ZX Global
             <small>Admin</small>

@@ -35,7 +35,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     metadataBase: new URL(siteUrl),
     applicationName: settings.brandName,
     title: { default: settings.brandName, template: `%s` },
-    icons: { icon: '/favicon.svg' },
+    icons: { icon: '/icon.png', apple: '/apple-icon.png' },
     formatDetection: { telephone: false },
   }
 }
