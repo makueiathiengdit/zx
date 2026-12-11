@@ -4,7 +4,7 @@
  */
 export const categoryImages: Record<string, string> = {
   'mobile-wifi-mifi': '/zte-mifi.webp',
-  'mobile-phones-tablets': '/ipone.webp',
+  'mobile-phones-tablets': '/iphone.webp',
   'networking-broadband': '/router.webp',
   'gps-asset-tracking': '/gps.webp',
   'power-charging': '/powerbank.webp',
