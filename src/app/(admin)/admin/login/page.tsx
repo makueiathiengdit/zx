@@ -32,7 +32,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
             Sign in
           </button>
         </AdminForm>
-        <p className="muted small">Forgot your password? Ask another admin, or run <code>pnpm admin:password</code> on the server.</p>
+        <p className="muted small">Forgot your password? Ask another admin to reset it.</p>
       </div>
     </main>
   )
