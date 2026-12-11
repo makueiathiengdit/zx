@@ -4,6 +4,12 @@ import type { MediaItem } from './types'
 
 export const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000').replace(/\/$/, '')
 
+/** Subdomain the admin is served from (e.g. admin.zxglobaltech.com); unset, the admin stays at <site>/admin. Server only. */
+export const adminHost = process.env.ADMIN_HOST?.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, '') || ''
+
+/** Base URL for links into the admin, e.g. in notification emails. */
+export const adminUrl = adminHost ? `https://${adminHost}` : siteUrl
+
 /** Prefix internal links with the current language. */
 export function localizeHref(href: string, locale: Locale): string {
   if (!href) return `/${locale}`

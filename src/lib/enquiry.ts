@@ -9,6 +9,7 @@ import { isLocale } from '@/i18n/config'
 import { getRawSettings } from '@/lib/data'
 import { sendMail } from '@/lib/email'
 import { savePrivateAttachment, UploadError } from '@/lib/uploads'
+import { adminUrl } from '@/lib/utils'
 
 export type EnquiryErrorKey =
   | 'required'
@@ -225,13 +226,13 @@ export async function submitEnquiry(prev: EnquiryState, formData: FormData): Pro
         ['Page', sourcePage],
       ]
       const filled = rows.filter(([, v]) => v)
-      const adminUrl = `${process.env.NEXT_PUBLIC_SITE_URL || ''}/admin/enquiries/${enquiry.id}`
+      const enquiryUrl = `${adminUrl}/admin/enquiries/${enquiry.id}`
       try {
         const sent = await sendMail({
           to: recipients,
           replyTo: values.email,
           subject: `New quotation request ${reference} — ${values.company} (${values.country})`,
-          text: `${filled.map(([k, v]) => `${k}: ${v}`).join('\n')}\n\nOpen in admin: ${adminUrl}`,
+          text: `${filled.map(([k, v]) => `${k}: ${v}`).join('\n')}\n\nOpen in admin: ${enquiryUrl}`,
           html: `<h2 style="font-family:Arial,sans-serif;color:#081C34">New quotation request</h2>
 <table cellpadding="6" style="font-family:Arial,sans-serif;font-size:14px;border-collapse:collapse">
 ${filled
@@ -241,7 +242,7 @@ ${filled
   )
   .join('\n')}
 </table>
-<p style="font-family:Arial,sans-serif"><a href="${escapeHtml(adminUrl)}">Open in admin</a></p>`,
+<p style="font-family:Arial,sans-serif"><a href="${escapeHtml(enquiryUrl)}">Open in admin</a></p>`,
         })
         emailStatus = sent ? 'sent' : 'smtp-off'
       } catch (err) {
