@@ -36,10 +36,17 @@ export function Header({ locale, nav, quoteLabel, brandName, logoUrl }: Props) {
   }, [])
 
   useEffect(() => {
-    document.body.style.overflow = open ? 'hidden' : ''
+    if (!open) return
+    // Lock page scroll behind the menu. On <html> only: iOS Safari honours it there, and hiding <body> overflow
+    // too would make <body> its own scroller, detaching the sticky header and losing the scroll position.
+    const root = document.documentElement
+    root.style.overflow = 'hidden'
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpenOn(null)
     window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    return () => {
+      root.style.overflow = ''
+      window.removeEventListener('keydown', onKey)
+    }
   }, [open])
 
   const items = [
