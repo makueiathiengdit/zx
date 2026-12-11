@@ -81,7 +81,7 @@ const pageList: (PageContent & { slug: string })[] = [
         heading: 'Your Brand. Our Sourcing Network.',
         text: 'Bring your next branded device to market with coordinated product selection, customization, packaging and manufacturing through independent factories.',
         links: [{ label: 'Explore OEM & ODM Solutions', href: '/oem-odm', variant: 'primary' }],
-        visual: 'packaging',
+        image: '/oemodm.webp',
         tone: 'dark',
       },
       closingCta,

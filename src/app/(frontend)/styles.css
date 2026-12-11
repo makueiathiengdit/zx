@@ -1140,8 +1140,12 @@ html[lang^='zh'] .illustration .ill-lang-zh {
   margin-inline: auto;
 }
 .banner-visual .block-image {
+  display: block;
   border-radius: var(--radius);
   width: 100%;
+  aspect-ratio: 12 / 5;
+  object-fit: cover;
+  box-shadow: var(--shadow-lg);
 }
 .banner-compact {
   grid-template-columns: minmax(0, 1fr) auto;

@@ -100,7 +100,7 @@ const pageList: (PageContent & { slug: string })[] = [
         heading: '您的品牌，我们的采购网络。',
         text: '通过独立工厂协调产品选型、定制、包装与生产，助您将下一款品牌设备推向市场。',
         links: [{ label: '了解 OEM & ODM 方案', href: '/oem-odm', variant: 'primary' }],
-        visual: 'packaging',
+        image: '/oemodm.webp',
         tone: 'dark',
       },
       closingCta,
